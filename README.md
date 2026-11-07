@@ -64,14 +64,14 @@ Picks to avoid use the same score: a hero must be measurably countered by an ene
 
 ## Data / 数据
 
-- Patch 2.2.16 · Season 42
-- Statistics source-reported timestamp / 胜率来源标注时间：2026-10-14 01:03:52 UTC — later than retrieval; freshness unverified / 晚于抓取时间，时效待核实
-- Retrieved / 本次抓取：2026-10-13 22:05:27 UTC
+- Patch 2.2.16a · Season 42
+- Statistics source-reported timestamp / 胜率来源标注时间：2026-11-08 03:04:05 UTC — later than retrieval; freshness unverified / 晚于抓取时间，时效待核实
+- Retrieved / 本次抓取：2026-11-07 23:06:19 UTC
 - 133 heroes / 133 位英雄
-- 1,125 fresh counter edges and 568 synergy pairs / 1,125 条通过时效检查的克制关系和 568 对配合关系
+- 1,191 fresh counter edges and 557 synergy pairs / 1,191 条通过时效检查的克制关系和 557 对配合关系
 - Win, pick and ban rates use **Mythic only, Past 7 days**, requested explicitly from [MLBB.io](https://mlbb.io/api/hero/filtered-statistics?rankId=4&timeframeId=3) (`rankId=4`, `timeframeId=3`). No averaging with other ranks / 胜率、选取率、禁用率固定为**仅神话段位、最近 7 天**，不与神话荣耀等段位混合。
-- Every statistic must match the requested scope; stale (over 48 hours), missing or invalid source dates fail the refresh. The default parser also rejects future dates. The updater explicitly allows source-clock anomalies of up to 24 hours only with `sourceDateStatus: "future"` and a visible freshness warning; it preserves the original source timestamp. This refresh changed 392 stat values across all 133 fetched heroes. The header labels retrieval time, with source dates separately in data details / 逐条校验段位和周期；超过 48 小时、缺失或无效的来源日期会终止更新。默认解析器也拒绝未来日期；抓取器仅对不超过 24 小时的源站时钟异常保留原始日期，标记为 `future` 并在页面明确提示时效待核实。本次完整抓取 133 位英雄，更新 392 项统计数值。页头明确展示抓取时间，来源时间另列于数据说明。
-- Counters come from mlbb.tools with `rank_tier=mythic`, `time_window=7d`, and a valid `updated_at` within seven days of retrieval. 4,560 stale, undated or wrong-scope records were excluded. Source updates span October 7–13; this does not prove every record covers the same latest calendar week / 克制数据仅保留神话、七天统计窗口、且近七天更新的记录，本次排除 4,560 条不合要求的记录。保留记录的更新时间为 10 月 7–13 日，并不代表每条数据都覆盖同一个最新自然周。
+- Every statistic must match the requested scope; stale (over 48 hours), missing or invalid source dates fail the refresh. The default parser also rejects future dates. The updater explicitly allows source-clock anomalies of up to 24 hours only with `sourceDateStatus: "future"` and a visible freshness warning; it preserves the original source timestamp. This refresh changed 394 stat values across all 133 fetched heroes. The header labels retrieval time, with source dates separately in data details / 逐条校验段位和周期；超过 48 小时、缺失或无效的来源日期会终止更新。默认解析器也拒绝未来日期；抓取器仅对不超过 24 小时的源站时钟异常保留原始日期，标记为 `future` 并在页面明确提示时效待核实。本次完整抓取 133 位英雄，更新 394 项统计数值。页头明确展示抓取时间，来源时间另列于数据说明。
+- Counters come from mlbb.tools with `rank_tier=mythic`, `time_window=7d`, and a valid `updated_at` within seven days of retrieval. 4,550 stale, undated or wrong-scope records were excluded. Source updates span November 1–7; this does not prove every record covers the same latest calendar week / 克制数据仅保留神话、七天统计窗口、且近七天更新的记录，本次排除 4,550 条不合要求的记录。保留记录的更新时间为 11 月 1–7 日，并不代表每条数据都覆盖同一个最新自然周。
 - Fresh counter coverage can be empty or incomplete; missing relations count as unknown (0), never as proof of no counter / 清理旧记录后，部分英雄的克制关系可能缺失；未收录关系按未知（0）处理，不表示不存在克制。
 - Synergy uses only the Mythic hero pages' "Best With" block. Its source publishes neither a statistics window nor update timestamps, so it **cannot be verified as current seven-day data**. The UI labels this limitation / 配合关系仅取神话英雄页的 "Best With" 区块；来源未公开统计周期和更新日期，**不能确认属于最新七天数据**，页面已明确提示。
 - Every edge is clipped at 15pp so one thin sample cannot dominate a recommendation / 所有数值上限截断在 15pp，避免单个小样本对位主导推荐结果

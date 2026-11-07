@@ -53,7 +53,7 @@ test("ships complete local hero data and social preview", async () => {
     readFile(new URL("../pages-dist/index.html", import.meta.url), "utf8"),
   ]);
   assert.equal((data.match(/"id":/g) ?? []).length, 133);
-  assert.match(data, /patch: "\d+\.\d+\.\d+"/);
+  assert.match(data, /patch: "\d+\.\d+\.\d+[a-z]?"/);
   assert.match(data, /snapshot: "\d{4}-\d{2}-\d{2}"/);
   assert.match(data, /rank: "Mythic"/);
   assert.match(data, /timeframe: "近 7 日"/);
