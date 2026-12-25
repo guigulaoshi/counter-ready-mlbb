@@ -3,17 +3,17 @@ import { STATS_URL, parseHeroStatistics } from "./hero-statistics.mjs";
 import { isFreshCounter } from "./counter-records.mjs";
 
 const API_BASE = "https://mlbb.tools/api/counter";
-const PAGE_BASE = "https://mlbb.tools/heroes";
+const OFFICIAL_COUNTER_API = "https://api.gms.moontontech.com/api/gms/source/2669606/2756569";
 const RANK_TIERS = ["mythic"];
 const fetchedAt = new Date().toISOString();
 const fetchTime = Date.parse(fetchedAt);
 let excludedCounterRows = 0;
 const counterSourceDates = [];
 // Rare heroes get thin pair samples, so a handful of edges land far outside the
-// distribution (synergy reached 50pp while its median is 4.6pp). Winsorize both
-// tables at the ceiling the server-filtered counter data actually reaches, so one
+// distribution. Shrink ultra-low-appearance GMS edges and clip at 15pp so one
 // noisy pair cannot dominate a recommendation.
 const MAX_EDGE_PP = 15;
+const GMS_APPEARANCE_PRIOR = 0.0015;
 const CONCURRENCY = 4;
 const MAX_ATTEMPTS = 6;
 const RETRY_DELAY_MS = 750;
@@ -29,6 +29,7 @@ if (!heroBlock) {
 const heroes = JSON.parse(heroBlock.slice(0, heroBlock.lastIndexOf("]") + 1));
 const heroNames = heroes.map((hero) => hero.name);
 const heroNameSet = new Set(heroNames);
+const heroIdToName = new Map(heroes.map((hero) => [hero.id, hero.name]));
 
 if (heroNames.length < 100 || heroNameSet.size !== heroNames.length) {
   throw new Error(`Unexpected hero roster: ${heroNames.length} rows, ${heroNameSet.size} unique names`);
@@ -158,64 +159,66 @@ async function fetchCounters(heroName, slug, rankTier) {
 }
 
 /**
- * Synergy has no JSON endpoint, so it is read from the hero page's "Best With" block
- * (top five partners per tier). The page is a React Server Component stream: the payload
- * arrives in self.__next_f.push chunks and defers rows behind "$L<id>" references.
+ * Official Moonton GMS Mythic counter endpoint (bigrank=9, match_type=0, camp_type=0).
+ * Each record gives top-5 heroes the main hero beats (sub_hero, positive increase_win_rate)
+ * and top-5 heroes that beat the main hero (sub_hero_last, negative increase_win_rate).
+ * Shrink thin-sample pairs using hero_appearance_rate so rare matchups do not spike.
  */
-function flightPayload(html) {
-  return [...html.matchAll(/self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)/g)]
-    .map((match) => JSON.parse(match[1]))
-    .join("");
-}
-
-function resolveFlightRefs(flight) {
-  const rows = new Map();
-  for (const line of flight.split("\n")) {
-    const separator = line.indexOf(":");
-    if (separator > 0 && /^[0-9a-f]+$/.test(line.slice(0, separator))) {
-      rows.set(line.slice(0, separator), line.slice(separator + 1));
-    }
-  }
-
-  let text = flight;
-  for (let pass = 0; pass < 8; pass += 1) {
-    const next = text.replace(/"\$L([0-9a-f]+)"/g, (match, id) => rows.get(id) ?? match);
-    if (next === text) break;
-    text = next;
-  }
-  return text;
-}
-
-async function fetchHeroPage(heroName, slug, rankTier) {
-  const url = `${PAGE_BASE}/${slug}?tier=${rankTier}`;
-
-  return withRetry(`${heroName} page (${rankTier})`, async () => {
-    const response = await fetch(url, {
-      headers: { Accept: "text/html", "User-Agent": "counter-ready-mlbb-data-updater/2.0" },
+async function fetchOfficialGmsCounters() {
+  return withRetry("official GMS Mythic counters", async () => {
+    const response = await fetch(OFFICIAL_COUNTER_API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-lang": "en" },
+      body: JSON.stringify({
+        pageSize: 200,
+        pageIndex: 1,
+        filters: [
+          { field: "bigrank", operator: "eq", value: "9" },
+          { field: "match_type", operator: "eq", value: "0" },
+          { field: "camp_type", operator: "eq", value: "0" },
+        ],
+        sorts: [],
+        object: [],
+      }),
     });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
-    const text = resolveFlightRefs(flightPayload(await response.text()));
-
-    const start = text.indexOf('"children":"Best With"');
-    if (start < 0) throw new Error("Missing Best With block");
-    const block = text.slice(start, start + 20_000);
-
-    const synergies = new Map();
-    for (const match of block.matchAll(/"alt":"([^"]+)","size":36[\s\S]{0,400}?"children":\["\+","(\d+(?:\.\d+)?)","%"\]/g)) {
-      const partner = match[1];
-      const edge = Number(match[2]);
-      if (!heroNameSet.has(partner)) throw new Error(`Unknown synergy partner ${partner}`);
-      if (partner === heroName || !Number.isFinite(edge) || edge <= 0) continue;
-      synergies.set(partner, edge);
+    const payload = await response.json();
+    const records = payload.data?.records;
+    if (!Array.isArray(records) || records.length < 100) {
+      throw new Error(`Unexpected official GMS counter record count: ${records?.length ?? 0}`);
     }
 
-    return { synergies };
+    const edges = [];
+    const shrink = (rawPp, appearanceRate) => {
+      const rate = Number(appearanceRate);
+      if (!Number.isFinite(rate) || rate <= 0) return rawPp * 0.5;
+      return rawPp * (rate / (rate + GMS_APPEARANCE_PRIOR));
+    };
+
+    for (const record of records) {
+      const data = record?.data;
+      const mainName = heroIdToName.get(Number(data?.main_heroid));
+      if (!mainName) continue;
+
+      for (const item of data.sub_hero ?? []) {
+        const enemyName = heroIdToName.get(Number(item?.heroid));
+        const rawPp = Number(item?.increase_win_rate) * 100;
+        if (!enemyName || enemyName === mainName || !Number.isFinite(rawPp) || rawPp <= 0) continue;
+        edges.push({ enemy: enemyName, candidate: mainName, edge: shrink(rawPp, item.hero_appearance_rate) });
+      }
+
+      for (const item of data.sub_hero_last ?? []) {
+        const candidateName = heroIdToName.get(Number(item?.heroid));
+        const rawPp = Math.abs(Number(item?.increase_win_rate)) * 100;
+        if (!candidateName || candidateName === mainName || !Number.isFinite(rawPp) || rawPp <= 0) continue;
+        edges.push({ enemy: mainName, candidate: candidateName, edge: shrink(rawPp, item.hero_appearance_rate) });
+      }
+    }
+    return edges;
   });
 }
 
 const counterSamples = new Map();
-const synergySamples = new Map();
 
 function pushSample(store, key, value) {
   const bucket = store.get(key);
@@ -237,18 +240,9 @@ async function worker() {
     cursor += 1;
     const slug = slugify(name);
 
-    const [counters, page] = await Promise.all([
-      fetchCounters(name, slug, rankTier),
-      fetchHeroPage(name, slug, rankTier),
-    ]);
-
+    const counters = await fetchCounters(name, slug, rankTier);
     for (const [candidate, edge] of counters) {
       pushSample(counterSamples, `${name}\t${candidate}`, edge);
-    }
-    // Synergy is symmetric, so both directions feed one shared bucket.
-    for (const [partner, edge] of page.synergies) {
-      const pair = name < partner ? `${name}\t${partner}` : `${partner}\t${name}`;
-      pushSample(synergySamples, pair, edge);
     }
 
     done += 1;
@@ -256,16 +250,24 @@ async function worker() {
   }
 }
 
-await Promise.all(Array.from({ length: CONCURRENCY }, () => worker()));
+const [gmsEdges] = await Promise.all([
+  fetchOfficialGmsCounters(),
+  ...Array.from({ length: CONCURRENCY }, () => worker()),
+]);
 process.stdout.write("\n");
+
+let gmsAddedEdges = 0;
+for (const { enemy, candidate, edge } of gmsEdges) {
+  const key = `${enemy}\t${candidate}`;
+  if (!counterSamples.has(key)) gmsAddedEdges += 1;
+  pushSample(counterSamples, key, edge);
+}
 
 const round = (value) => Number(value.toFixed(3));
 
 const countersByEnemy = {};
-const synergyByHero = {};
 for (const name of heroNames) {
   countersByEnemy[name] = {};
-  synergyByHero[name] = {};
 }
 
 let clipped = 0;
@@ -280,13 +282,6 @@ for (const [key, samples] of counterSamples) {
   countersByEnemy[enemy][candidate] = clip(round(mean(samples)));
 }
 
-for (const [key, samples] of synergySamples) {
-  const [a, b] = key.split("\t");
-  const edge = clip(round(mean(samples)));
-  synergyByHero[a][b] = edge;
-  synergyByHero[b][a] = edge;
-}
-
 const sortDesc = (table) =>
   Object.fromEntries(
     Object.entries(table).map(([name, edges]) => [
@@ -296,7 +291,6 @@ const sortDesc = (table) =>
   );
 
 const sortedCounters = sortDesc(countersByEnemy);
-const sortedSynergy = sortDesc(synergyByHero);
 
 const emptyCounters = heroNames.filter((name) => Object.keys(sortedCounters[name]).length === 0);
 if (emptyCounters.length > 0) {
@@ -318,39 +312,34 @@ const serialize = (table) =>
     .join("\n");
 
 const output = `/**
- * Generated Mythic matchup and synergy snapshot.
- * Sources: ${API_BASE}?heroSlug=<slug>&rankTier=<tier>
- *          ${PAGE_BASE}/<slug>?tier=<tier> ("Best With" block)
- * Rank: Mythic only. Counters must have time_window=7d and an update within 7 days.
- * Synergy source does not expose a statistical window or source timestamp.
+ * Generated Mythic solo-queue counter snapshot.
+ * Sources: ${API_BASE}?heroSlug=<slug>&rankTier=<tier> (7d verified)
+ *          ${OFFICIAL_COUNTER_API} (Official Moonton GMS Mythic counters, appearance-shrunk)
+ * Rank: Mythic only. mlbb.tools counters must have time_window=7d and an update within 7 days.
  * Generated: ${generatedAt}
  *
  * COUNTERS_BY_ENEMY: outer key = enemy hero; nested key = candidate that beats them.
- * SYNERGY_BY_ALLY: symmetric; both heroes list each other with the same edge.
- * Values are win-rate advantage in percentage points, averaged over the tiers that
- * report the pair, and clipped at ${MAX_EDGE_PP}pp so a thin sample cannot dominate.
+ * Values are win-rate advantage in percentage points, fused across sources when both report
+ * a pair, and clipped at ${MAX_EDGE_PP}pp so a thin sample cannot dominate.
  * A missing pair means "not reported", which the app treats as 0.
  * Run 'npm run data:update-matchups' to refresh after a patch.
  */
 export const MATCHUP_META = {
   rankTiers: [${tierList}] as const,
+  sources: ["mlbb.tools", "moonton-gms"] as const,
   generatedAt: "${generatedAt}",
   freshnessCheckedAt: "${fetchedAt}",
   counterTimeWindow: "7d",
   counterSourceOldest: "${counterSourceDates[0]}",
   counterSourceNewest: "${counterSourceDates.at(-1)}",
   excludedCounterRows: ${excludedCounterRows},
-  synergyTimeWindow: null,
-  synergySourceUpdatedAt: null,
+  gmsCounterEdges: ${gmsEdges.length},
+  gmsAddedEdges: ${gmsAddedEdges},
   heroCount: ${heroNames.length},
 } as const;
 
 export const COUNTERS_BY_ENEMY: Record<string, Record<string, number>> = {
 ${serialize(sortedCounters)}
-};
-
-export const SYNERGY_BY_ALLY: Record<string, Record<string, number>> = {
-${serialize(sortedSynergy)}
 };
 `;
 
@@ -382,9 +371,8 @@ await writeFile(dataUrl, nextData);
 console.log(`Excluded ${excludedCounterRows} stale, undated or wrong-scope counter records.`);
 
 const counterEdges = Object.values(sortedCounters).reduce((sum, edges) => sum + Object.keys(edges).length, 0);
-const synergyEdges = Object.values(sortedSynergy).reduce((sum, edges) => sum + Object.keys(edges).length, 0);
 console.log(
-  `Wrote ${heroNames.length} heroes, ${counterEdges} counter edges, ${synergyEdges} synergy edges ` +
-    `(${synergyEdges / 2} unique pairs), refreshed ${statUpdates} hero stat values and ` +
+  `Wrote ${heroNames.length} heroes, ${counterEdges} fused counter edges ` +
+    `(including ${gmsAddedEdges} new edges from official GMS), refreshed ${statUpdates} hero stat values and ` +
     `${metadataChanges.length} official role/lane/specialty tags for ${snapshot}.`,
 );

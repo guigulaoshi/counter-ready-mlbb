@@ -1,101 +1,105 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { HEROES, type Hero } from "../app/data.ts";
-import { rankAvoids, rankRecommendations } from "../app/recommendations.ts";
 import { getMatchupEdge } from "../app/matchups.ts";
+import { getMechanicTips } from "../app/mechanics.ts";
+import { rankAvoids, rankRecommendations } from "../app/recommendations.ts";
 
-const hero = (name: string, wr = 50, lane = "Exp Lane"): Hero => ({
-  id: name.charCodeAt(0), name, wr, lane: [lane], img: "", role: [], spec: [], pr: 0, br: 0,
-});
-const a = hero("A", 40), b = hero("B", 70), enemy = hero("Enemy"), other = hero("Other"), ally = hero("Ally");
-const counterTable: Record<string, Record<string, number>> = {
-  Enemy: { A: 6, B: 2 }, Other: { A: -4, B: 5 },
-};
-const relationships = {
-  counter: (candidate: string, opponent: string) =>
-    (counterTable[opponent]?.[candidate] ?? 0),
-  synergy: (candidate: string, partner: string) => partner === "Ally" && candidate === "B" ? 8 : 0,
-};
-const rank = (enemies: Hero[], allies: Hero[] = [], candidates = [a, b]) =>
-  rankRecommendations(candidates, enemies, allies, "Exp Lane", relationships);
-
-test("recommends the stronger counter even with a lower overall win rate", () => {
-  assert.deepEqual(rank([enemy]).map(h => h.name), ["A", "B"]);
-  const changedRates = [a, b].map(h => ({ ...h, wr: 100 - h.wr, pr: 100, br: 100 }));
-  assert.deepEqual(rank([enemy], [], changedRates).map(h => h.name), ["A", "B"]);
+const hero = (name: string, wr = 50, lane = "Exp Lane", pr = 1): Hero => ({
+  id: name.charCodeAt(0),
+  name,
+  wr,
+  lane: [lane],
+  img: "",
+  role: [],
+  spec: [],
+  pr,
+  br: 0,
 });
 
-test("changing enemy picks changes the top recommendation and removes reverse-countered picks", () => {
-  assert.equal(rank([enemy])[0].name, "A");
-  assert.deepEqual(rank([other]).map(h => h.name), ["B"]);
+const enemyExp = hero("EnemyExp", 50, "Exp Lane");
+const enemyMid = hero("EnemyMid", 50, "Mid Lane");
+const enemyGold = hero("EnemyGold", 50, "Gold Lane");
+
+test("against a single enemy, predicted WR equals base WR + matchup edge exactly", () => {
+  const candidate = hero("Alice", 52.3, "Exp Lane");
+  const [res] = rankRecommendations([candidate], [enemyExp], "Exp Lane", "predicted", () => 5.4);
+  assert.ok(Math.abs(res.predictedWr - 57.7) < 1e-9);
+  assert.ok(Math.abs(res.matchupDelta - 5.4) < 1e-9);
 });
 
-test("ally synergy changes ranking, including when only allies are selected", () => {
-  assert.equal(rank([enemy], [ally])[0].name, "B");
-  assert.deepEqual(rank([], [ally]).map(h => h.name), ["B"]);
+test("hard-countering one enemy can beat mildly countering three enemies without magic numbers", () => {
+  const hardCounter = hero("HardCounter", 50, "Exp Lane");
+  const mildCounter = hero("MildCounter", 50, "Exp Lane");
+  const edge = (candidate: string, opponent: string) => {
+    if (candidate === "HardCounter") return opponent === "EnemyExp" ? 12 : 0;
+    return 3.5;
+  };
+  const results = rankRecommendations(
+    [hardCounter, mildCounter],
+    [enemyExp, enemyMid, enemyGold],
+    "Exp Lane",
+    "predicted",
+    edge,
+  );
+  assert.equal(results[0].name, "HardCounter");
+  assert.ok(results[0].predictedWr > results[1].predictedWr);
 });
 
-test("averages the full lineup, subtracting reverse counters and retaining unknown pairs in the denominator", () => {
-  const results = rank([enemy, other, hero("Unknown")], [ally, hero("UnknownAlly")]);
-  const resultA = results.find(h => h.name === "A")!;
-  const resultB = results.find(h => h.name === "B")!;
-  assert.equal(resultA.counterScore, (6 - 4) / 3);
-  assert.equal(resultB.counterScore, (2 + 5) / 3);
-  assert.equal(resultB.synergyScore, 8 / 2);
-  assert.equal(resultB.score, 7 / 3 + 4);
+test("predicted mode combines base WR naturally while never fabricating picks without counter evidence", () => {
+  const weakMeta = hero("WeakMeta", 44, "Exp Lane");
+  const strongMeta = hero("StrongMeta", 54, "Exp Lane");
+  const noEvidence = hero("OpNoCounter", 58, "Exp Lane");
+  const edge = (candidate: string) =>
+    candidate === "WeakMeta" ? 4.0 : candidate === "StrongMeta" ? 3.0 : 0;
+
+  const predicted = rankRecommendations([weakMeta, strongMeta, noEvidence], [enemyExp], "Exp Lane", "predicted", edge);
+  assert.deepEqual(predicted.map((h) => h.name), ["StrongMeta", "WeakMeta"]);
+  assert.ok(Math.abs(predicted[0].predictedWr - 57.0) < 1e-9);
+  assert.ok(Math.abs(predicted[1].predictedWr - 48.0) < 1e-9);
+
+  const delta = rankRecommendations([weakMeta, strongMeta, noEvidence], [enemyExp], "Exp Lane", "delta", edge);
+  assert.deepEqual(delta.map((h) => h.name), ["WeakMeta", "StrongMeta"]);
 });
 
-test("excludes wrong lanes and heroes locked in by either team", () => {
-  assert.deepEqual(rank([enemy, a], [b], [a, b, hero("A", 99, "Mid Lane")]), []);
-  assert.deepEqual(rank([enemy], [], [hero("A", 99, "Mid Lane")]), []);
+test("excludes wrong lanes and picked enemies, with no fallback when empty", () => {
+  const a = hero("A", 55, "Exp Lane");
+  assert.deepEqual(rankRecommendations([a], [], "Exp Lane", "predicted", () => 5), []);
+  assert.deepEqual(rankRecommendations([a], [enemyExp], "Exp Lane", "predicted", () => 0), []);
+  assert.deepEqual(rankRecommendations([hero("MidOnly", 55, "Mid Lane")], [enemyExp], "Exp Lane", "predicted", () => 8), []);
 });
 
-test("no picks or no positive evidence produces no win-rate fallback", () => {
-  assert.deepEqual(rank([]), []);
-  assert.deepEqual(rank([hero("Unknown")]), []);
-  assert.deepEqual(rank([other], [], [a]), []);
-  assert.deepEqual(rank([enemy, other], [], [hero("Unknown", 99)]), []);
+test("avoid list flags same-lane threats and puts lowest predicted WR first", () => {
+  const a = hero("A", 50, "Exp Lane");
+  const b = hero("B", 46, "Exp Lane");
+  const edges = (candidate: string, opponent: string) => {
+    if (opponent === "EnemyExp" && candidate === "A") return -4;
+    if (opponent === "EnemyMid" && candidate === "B") return -4;
+    return 0;
+  };
+  const avoided = rankAvoids([a, b], [enemyExp, enemyMid], "Exp Lane", "predicted", edges);
+  assert.equal(avoided.length, 2);
+  assert.equal(avoided[0].name, "B");
+  assert.equal(avoided.find((h) => h.name === "A")?.laneThreat, true);
+  assert.equal(avoided.find((h) => h.name === "B")?.laneThreat, false);
 });
 
-test("ties never use global win rate", () => {
-  const ties = { counter: () => 2, synergy: () => 0 };
-  assert.deepEqual(rankRecommendations([b, a], [enemy], [], "Exp Lane", ties).map(h => h.name), ["A", "B"]);
+test("mechanic tips surface Baxia and Luo Yi against Estes even if rare in 7d stats", () => {
+  const estes = HEROES.find((h) => h.name === "Estes")!;
+  const tips = getMechanicTips([estes], "zh");
+  assert.ok(tips.length > 0);
+  assert.ok(tips[0].counters.includes("Baxia"));
+  assert.ok(tips[0].counters.includes("Luo Yi"));
 });
 
-test("avoid list contains negative, countered picks with the worst score first", () => {
-  const edges = { counter: (name: string) => name === "A" ? -3 : -7, synergy: () => 0 };
-  const avoided = rankAvoids([a, b], [enemy], [], "Exp Lane", edges);
-  assert.deepEqual(avoided.map(h => h.name), ["B", "A"]);
-  assert.deepEqual(avoided.map(h => h.score), [-7, -3]);
-  assert.ok(avoided.every(h => h.threats === 1));
-  assert.deepEqual(rankRecommendations([a, b], [enemy], [], "Exp Lane", edges), []);
-});
-
-test("avoid list respects lineup, lane and missing evidence", () => {
-  assert.deepEqual(rankAvoids([a, b], [other], [], "Exp Lane", relationships).map(h => h.name), ["A"]);
-  assert.deepEqual(rankAvoids([a, b], [enemy], [], "Exp Lane", relationships), []);
-  assert.deepEqual(rankAvoids([a, b], [], [], "Exp Lane", relationships), []);
-  assert.deepEqual(rankAvoids([a, b], [hero("Unknown")], [], "Exp Lane", relationships), []);
-  assert.deepEqual(rankAvoids([a, b], [other, a], [], "Exp Lane", relationships), []);
-  assert.deepEqual(rankAvoids([a, b], [other], [a], "Exp Lane", relationships), []);
-  assert.deepEqual(rankAvoids([a, b], [other], [], "Mid Lane", relationships), []);
-});
-
-test("ally synergy can offset a counter penalty without contradictory recommendation lists", () => {
-  const edges = { counter: () => -3, synergy: () => 5 };
-  assert.equal(rankAvoids([a], [enemy], [], "Exp Lane", edges).length, 1);
-  assert.deepEqual(rankAvoids([a], [enemy], [ally], "Exp Lane", edges), []);
-  assert.equal(rankRecommendations([a], [enemy], [ally], "Exp Lane", edges)[0].score, 2);
-  assert.deepEqual(rankAvoids([a], [enemy], [ally], "Exp Lane", { counter: () => -3, synergy: () => 3 }), []);
-});
-
-test("real snapshot rankings use the selected enemy's signed matchup relationships", () => {
-  const selected = HEROES.find(h => h.name === "X.Borg")!;
-  const result = rankRecommendations(HEROES, [selected], [], "Exp Lane");
+test("real snapshot rankings produce valid bounded predicted win rates for X.Borg", () => {
+  const selected = HEROES.find((h) => h.name === "X.Borg")!;
+  const result = rankRecommendations(HEROES, [selected], "Exp Lane", "predicted");
   assert.ok(result.length > 0);
   for (const [index, candidate] of result.entries()) {
-    assert.equal(candidate.score, getMatchupEdge(candidate.name, selected.name));
-    assert.ok(candidate.score > 0);
-    if (index) assert.ok(result[index - 1].score >= candidate.score);
+    assert.ok(candidate.predictedWr > candidate.wr);
+    assert.ok(candidate.predictedWr < 100);
+    assert.ok(Math.abs(candidate.matchupDelta - getMatchupEdge(candidate.name, selected.name)) < 1e-6);
+    if (index) assert.ok(result[index - 1].predictedWr >= candidate.predictedWr);
   }
 });

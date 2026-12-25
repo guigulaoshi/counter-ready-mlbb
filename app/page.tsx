@@ -2,9 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DATA_META, HEROES, type Hero } from "./data";
-import { COPY, ROLE_LABELS, type Locale } from "./i18n";
-import { getMatchupEdge, getSynergyEdge, MATCHUP_META } from "./matchups";
-import { rankAvoids, rankRecommendations } from "./recommendations";
+import { COPY, LANE_FILTER_LABELS, ROLE_LABELS, type Locale } from "./i18n";
+import { getMatchupEdge, MATCHUP_META } from "./matchups";
+import { getMechanicTips } from "./mechanics";
+import { rankAvoids, rankRecommendations, type ScoreMode } from "./recommendations";
 
 const LANES = [
   { value: "Exp Lane", zh: "经验路", en: "EXP Lane", short: "EXP", icon: "⚔" },
@@ -14,28 +15,26 @@ const LANES = [
   { value: "Roam", zh: "游走", en: "Roam", short: "ROAM", icon: "◇" },
 ] as const;
 
+const LANING_LANES = new Set(["Exp Lane", "Gold Lane", "Mid Lane"]);
 const MAX_ENEMIES = 5;
-const MAX_ALLIES = 4;
-
-type Side = "enemy" | "ally";
+const POOL_STORAGE_KEY = "counter-ready-my-pool";
+const MODE_STORAGE_KEY = "counter-ready-score-mode-v2";
 
 function normalize(value: string) {
   return value.toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 
-function matchupReasons(candidate: Hero, enemies: Hero[], allies: Hero[], locale: Locale) {
+function matchupReasons(candidate: Hero, enemies: Hero[], lane: string, locale: Locale) {
   const t = COPY[locale];
-  const reasons: { edge: number; text: string }[] = [];
+  const isLaning = LANING_LANES.has(lane);
+  const reasons: { magnitude: number; text: string }[] = [];
   for (const enemy of enemies) {
     const edge = getMatchupEdge(candidate.name, enemy.name);
-    if (edge > 0) reasons.push({ edge, text: t.edgeReason(enemy.name, edge) });
-    if (edge < 0) reasons.push({ edge: Math.abs(edge), text: t.threatReason(enemy.name, Math.abs(edge)) });
+    const sameLane = isLaning && enemy.lane.includes(lane);
+    if (edge > 0) reasons.push({ magnitude: edge, text: t.edgeReason(enemy.name, edge, sameLane) });
+    if (edge < 0) reasons.push({ magnitude: Math.abs(edge), text: t.threatReason(enemy.name, Math.abs(edge), sameLane) });
   }
-  for (const ally of allies) {
-    const edge = getSynergyEdge(candidate.name, ally.name);
-    if (edge > 0) reasons.push({ edge, text: t.synergyReason(ally.name, edge) });
-  }
-  return reasons.sort((a, b) => b.edge - a.edge).map((item) => item.text);
+  return reasons.sort((a, b) => b.magnitude - a.magnitude).map((item) => item.text);
 }
 
 function HeroPortrait({ hero, size = "normal" }: { hero: Hero; size?: "small" | "normal" | "large" }) {
@@ -54,23 +53,43 @@ function HeroPortrait({ hero, size = "normal" }: { hero: Hero; size?: "small" | 
 export default function Home() {
   const [locale, setLocale] = useState<Locale>("zh");
   const [enemies, setEnemies] = useState<Hero[]>([]);
-  const [allies, setAllies] = useState<Hero[]>([]);
-  const [target, setTarget] = useState<Side>("enemy");
   const [lane, setLane] = useState<(typeof LANES)[number]["value"]>("Exp Lane");
+  const [scoreMode, setScoreMode] = useState<ScoreMode>("predicted");
+  const [myPool, setMyPool] = useState<string[]>([]);
+  const [poolOnly, setPoolOnly] = useState(false);
+  const [editingPool, setEditingPool] = useState(false);
   const [query, setQuery] = useState("");
-  const [role, setRole] = useState("All");
+  const [laneFilter, setLaneFilter] = useState("All");
+  const [roleFilter, setRoleFilter] = useState("All");
   const [inspectedHero, setInspectedHero] = useState<string | null>(null);
   const rankingRef = useRef<HTMLDivElement>(null);
   const avoidRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const t = COPY[locale];
-  const roleLabels = ROLE_LABELS[locale];
+  const laneFilterLabels = LANE_FILTER_LABELS[locale];
+  const roleFilterLabels = ROLE_LABELS[locale];
+  const poolSet = useMemo(() => new Set(myPool), [myPool]);
 
   useEffect(() => {
     const savedLocale = localStorage.getItem("counter-ready-locale") as Locale | null;
     const browserLocale: Locale = navigator.language.toLowerCase().startsWith("zh") ? "zh" : "en";
     const nextLocale = savedLocale === "zh" || savedLocale === "en" ? savedLocale : browserLocale;
-    const localeTimer = window.setTimeout(() => setLocale(nextLocale), 0);
+    const savedMode = localStorage.getItem(MODE_STORAGE_KEY);
+    const savedPoolRaw = localStorage.getItem(POOL_STORAGE_KEY);
+    let parsedPool: string[] = [];
+    if (savedPoolRaw) {
+      try {
+        const parsed = JSON.parse(savedPoolRaw);
+        if (Array.isArray(parsed)) parsedPool = parsed.filter((item): item is string => typeof item === "string");
+      } catch {
+        parsedPool = [];
+      }
+    }
+    const initTimer = window.setTimeout(() => {
+      setLocale(nextLocale);
+      if (savedMode === "predicted" || savedMode === "delta") setScoreMode(savedMode);
+      if (parsedPool.length) setMyPool(parsedPool);
+    }, 0);
     document.documentElement.lang = nextLocale === "zh" ? "zh-CN" : "en";
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "/" && document.activeElement?.tagName !== "INPUT") {
@@ -79,12 +98,13 @@ export default function Home() {
       }
       if (event.key === "Escape") {
         setQuery("");
+        setEditingPool(false);
         searchRef.current?.blur();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
-      window.clearTimeout(localeTimer);
+      window.clearTimeout(initTimer);
       window.removeEventListener("keydown", onKeyDown);
     };
   }, []);
@@ -95,77 +115,77 @@ export default function Home() {
     document.documentElement.lang = nextLocale === "zh" ? "zh-CN" : "en";
   };
 
-  const addTo = (limit: number) => (current: Hero[], hero: Hero) =>
-    current.length >= limit ? [...current.slice(1), hero] : [...current, hero];
+  const changeScoreMode = (nextMode: ScoreMode) => {
+    setScoreMode(nextMode);
+    localStorage.setItem(MODE_STORAGE_KEY, nextMode);
+  };
 
-  /** One grid feeds both lineups: a picked hero is removed, a new hero joins the active side. */
-  const selectHero = (hero: Hero) => {
-    if (enemies.some((item) => item.name === hero.name)) {
-      setEnemies((current) => current.filter((item) => item.name !== hero.name));
-    } else if (allies.some((item) => item.name === hero.name)) {
-      setAllies((current) => current.filter((item) => item.name !== hero.name));
-    } else if (target === "enemy") {
-      setEnemies((current) => addTo(MAX_ENEMIES)(current, hero));
-    } else {
-      setAllies((current) => addTo(MAX_ALLIES)(current, hero));
-    }
+  const togglePoolHero = (heroName: string) => {
+    setMyPool((current) => {
+      const next = current.includes(heroName)
+        ? current.filter((name) => name !== heroName)
+        : [...current, heroName];
+      localStorage.setItem(POOL_STORAGE_KEY, JSON.stringify(next));
+      if (next.length === 0) setPoolOnly(false);
+      return next;
+    });
+  };
+
+  const selectEnemy = (hero: Hero) => {
+    setEnemies((current) => {
+      if (current.some((item) => item.name === hero.name)) {
+        return current.filter((item) => item.name !== hero.name);
+      }
+      return current.length >= MAX_ENEMIES ? [...current.slice(1), hero] : [...current, hero];
+    });
     setQuery("");
+  };
+
+  const onGridHeroClick = (hero: Hero) => {
+    if (editingPool) {
+      togglePoolHero(hero.name);
+      return;
+    }
+    selectEnemy(hero);
   };
 
   const heroList = useMemo(() => {
     const cleanQuery = normalize(query);
-    return HEROES.filter((hero) => role === "All" || hero.role.includes(role))
-      .filter((hero) => !cleanQuery || normalize(hero.name).includes(cleanQuery) || hero.name.split(/\s|-/).map((part) => part[0]).join("").toLowerCase().includes(cleanQuery))
-      .sort((a, b) => b.pr - a.pr);
-  }, [query, role]);
+    return HEROES.filter((hero) => laneFilter === "All" || hero.lane.includes(laneFilter))
+      .filter((hero) => roleFilter === "All" || hero.role.includes(roleFilter))
+      .filter((hero) =>
+        !cleanQuery ||
+        normalize(hero.name).includes(cleanQuery) ||
+        hero.name.split(/\s|-/).map((part) => part[0]).join("").toLowerCase().includes(cleanQuery),
+      )
+      .sort((a, b) => b.pr - a.pr || b.wr - a.wr || a.name.localeCompare(b.name));
+  }, [query, laneFilter, roleFilter]);
 
+  const allRankedHeroes = useMemo(
+    () => rankRecommendations(HEROES, enemies, lane, scoreMode),
+    [enemies, lane, scoreMode],
+  );
   const rankedHeroes = useMemo(
-    () => rankRecommendations(HEROES, enemies, allies, lane),
-    [enemies, allies, lane],
+    () => (poolOnly && poolSet.size > 0 ? allRankedHeroes.filter((hero) => poolSet.has(hero.name)) : allRankedHeroes),
+    [allRankedHeroes, poolOnly, poolSet],
   );
   const avoidedHeroes = useMemo(
-    () => rankAvoids(HEROES, enemies, allies, lane),
-    [enemies, allies, lane],
+    () => rankAvoids(HEROES, enemies, lane, scoreMode),
+    [enemies, lane, scoreMode],
   );
-  const inspected = [...rankedHeroes, ...avoidedHeroes].find((hero) => hero.name === inspectedHero);
-  const reasons = inspected ? matchupReasons(inspected, enemies, allies, locale) : [];
+  const mechanicTips = useMemo(() => getMechanicTips(enemies, locale), [enemies, locale]);
+  const inspected = [...allRankedHeroes, ...avoidedHeroes].find((hero) => hero.name === inspectedHero);
+  const reasons = inspected ? matchupReasons(inspected, enemies, lane, locale) : [];
+
   useEffect(() => {
     rankingRef.current?.scrollTo({ left: 0 });
     avoidRef.current?.scrollTo({ left: 0 });
-  }, [enemies, allies, lane]);
+  }, [enemies, lane, scoreMode, poolOnly]);
+
   const changeLane = (nextLane: (typeof LANES)[number]["value"]) => {
     setLane(nextLane);
     setInspectedHero(null);
     rankingRef.current?.scrollTo({ left: 0 });
-  };
-
-  const renderSlots = (side: Side) => {
-    const picks = side === "enemy" ? enemies : allies;
-    const limit = side === "enemy" ? MAX_ENEMIES : MAX_ALLIES;
-    return (
-      <div
-        className={`enemy-slots slots-${side} ${target === side ? "targeted" : ""}`}
-        aria-label={side === "enemy" ? t.selectedLineupLabel : t.selectedAllyLabel}
-      >
-        {Array.from({ length: limit }, (_, index) => {
-          const selected = picks[index];
-          return selected ? (
-            <button type="button" className="enemy-slot filled" key={selected.id} onClick={() => selectHero(selected)} aria-label={t.cancelHero(selected.name)}>
-              <span className="slot-number">{index + 1}</span>
-              <HeroPortrait hero={selected} size="small" />
-              <span className="slot-name">{selected.name}</span>
-              <span className="slot-remove">×</span>
-            </button>
-          ) : (
-            <button type="button" className="enemy-slot empty" key={`empty-${index}`} onClick={() => setTarget(side)}>
-              <span className="slot-number">{index + 1}</span>
-              <span className="slot-plus">＋</span>
-              <span className="slot-name">{side === "enemy" ? t.pending : t.allyPending}</span>
-            </button>
-          );
-        })}
-      </div>
-    );
   };
 
   return (
@@ -179,7 +199,7 @@ export default function Home() {
           </span>
         </a>
         <div className="top-actions">
-          <button className="reset-button" type="button" disabled={!enemies.length && !allies.length} onClick={() => { setEnemies([]); setAllies([]); }}>{t.reset}</button>
+          <button className="reset-button" type="button" disabled={!enemies.length} onClick={() => setEnemies([])}>{t.reset}</button>
           <div className="meta-strip">
             <span className="live-dot" aria-hidden="true" />
             <span>{DATA_META.season}</span>
@@ -195,7 +215,7 @@ export default function Home() {
         </div>
       </header>
 
-      <div className="draft-board" id="top">
+      <div className="draft-board solo-board" id="top">
         <section className="lineup-group enemy-group" aria-labelledby="enemy-heading">
           <div className="step-heading">
             <div>
@@ -210,27 +230,28 @@ export default function Home() {
             </div>
           </div>
 
-          {renderSlots("enemy")}
-        </section>
-        <section className="lineup-group ally-group" aria-labelledby="ally-heading">
-
-          <div className="step-heading ally-heading">
-            <div>
-              <h2 id="ally-heading">{t.allyTitle}</h2>
-            </div>
-            <div className="current-enemy current-lineup">
-              <span>{t.allyLineup}</span>
-              <div className="mini-stack">
-                {allies.map((ally) => <HeroPortrait hero={ally} size="small" key={ally.id} />)}
-              </div>
-              <b>{allies.length}/{MAX_ALLIES}</b>
-            </div>
+          <div className="enemy-slots slots-enemy targeted" aria-label={t.selectedLineupLabel}>
+            {Array.from({ length: MAX_ENEMIES }, (_, index) => {
+              const selected = enemies[index];
+              return selected ? (
+                <button type="button" className="enemy-slot filled" key={selected.id} onClick={() => selectEnemy(selected)} aria-label={t.cancelHero(selected.name)}>
+                  <span className="slot-number">{index + 1}</span>
+                  <HeroPortrait hero={selected} size="small" />
+                  <span className="slot-name">{selected.name}</span>
+                  <span className="slot-remove">×</span>
+                </button>
+              ) : (
+                <div className="enemy-slot empty" key={`empty-${index}`} aria-hidden="true">
+                  <span className="slot-number">{index + 1}</span>
+                  <span className="slot-plus">＋</span>
+                  <span className="slot-name">{t.pending}</span>
+                </div>
+              );
+            })}
           </div>
-
-          {renderSlots("ally")}
-
         </section>
       </div>
+
       <div className="workspace">
         <aside className="result-panel" aria-labelledby="result-heading">
           <div className="lane-section">
@@ -250,34 +271,99 @@ export default function Home() {
                 >
                   <span className="lane-icon">{item.icon}</span>
                   <strong>{locale === "zh" ? item.zh : item.en}</strong>
-                  </button>
+                </button>
               ))}
             </div>
+            <div className="mode-controls" aria-label={t.scoreModeLabel}>
+              <div className="mode-switch">
+                <button type="button" className={scoreMode === "predicted" ? "active" : ""} onClick={() => changeScoreMode("predicted")} aria-pressed={scoreMode === "predicted"}>
+                  {t.modePredicted}
+                </button>
+                <button type="button" className={scoreMode === "delta" ? "active" : ""} onClick={() => changeScoreMode("delta")} aria-pressed={scoreMode === "delta"}>
+                  {t.modeDelta}
+                </button>
+              </div>
+              {myPool.length > 0 && (
+                <button
+                  type="button"
+                  className={`pool-filter-btn ${poolOnly ? "active" : ""}`}
+                  onClick={() => setPoolOnly((current) => !current)}
+                  aria-pressed={poolOnly}
+                >
+                  {t.poolOnly(myPool.length)}
+                </button>
+              )}
+            </div>
           </div>
+
           <div className="ranking-heading">
             <h2 id="result-heading">{t.recommendationRanking}</h2>
-            <span>{t.rankScope}</span>
+            <span>{scoreMode === "predicted" ? t.rankScopePredicted : t.rankScopeDelta}</span>
           </div>
           {/* Keyboard focus lets the horizontal ranking scroll without a pointer. */}
           {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
           <div className="winrate-ranking" ref={rankingRef} tabIndex={0} role="region" aria-label={t.recommendationRanking}>
             {!rankedHeroes.length && <div className="ranking-empty" role="status">
-              <strong>{enemies.length || allies.length ? t.noCounterTitle : t.startTitle}</strong>
-              <p>{enemies.length || allies.length ? t.noCounterHelp : t.startHelp}</p>
+              <strong>
+                {!enemies.length
+                  ? t.startTitle
+                  : poolOnly && allRankedHeroes.length > 0
+                    ? t.poolEmptyTitle
+                    : t.noCounterTitle}
+              </strong>
+              <p>
+                {!enemies.length
+                  ? t.startHelp
+                  : poolOnly && allRankedHeroes.length > 0
+                    ? t.poolEmptyHelp
+                    : t.noCounterHelp}
+              </p>
             </div>}
-            {rankedHeroes.map((hero, index) => (
-              <button type="button" className={`ranking-card ${inspectedHero === hero.name ? "inspected" : ""}`} key={hero.id}
-                onClick={() => setInspectedHero(inspectedHero === hero.name ? null : hero.name)}
-                aria-expanded={inspectedHero === hero.name} aria-controls="hero-evidence"
-                aria-label={t.heroDraftScore(hero.name, hero.score)}>
-                <span className="ranking-position">{index + 1}</span>
-                <HeroPortrait hero={hero} />
-                <span className="ranking-name">{hero.name}</span>
-                <strong>+{hero.score.toFixed(2)}<small>pp</small></strong>
-              </button>
-            ))}
+            {rankedHeroes.map((hero, index) => {
+              const inPool = poolSet.has(hero.name);
+              return (
+                <button
+                  type="button"
+                  className={`ranking-card ${inPool ? "in-pool" : ""} ${inspectedHero === hero.name ? "inspected" : ""}`}
+                  key={hero.id}
+                  onClick={() => setInspectedHero(inspectedHero === hero.name ? null : hero.name)}
+                  aria-expanded={inspectedHero === hero.name}
+                  aria-controls="hero-evidence"
+                  aria-label={t.heroDraftScore(hero.name, hero.predictedWr, hero.matchupDelta)}
+                >
+                  <span className="ranking-position">{index + 1}</span>
+                  {inPool && <span className="pool-star" aria-hidden="true">★</span>}
+                  <HeroPortrait hero={hero} />
+                  <span className="ranking-name">{hero.name}</span>
+                  {scoreMode === "predicted" ? (
+                    <>
+                      <strong>{hero.predictedWr.toFixed(1)}<small>%</small></strong>
+                      <span className="ranking-sub">+{hero.matchupDelta.toFixed(1)}%</span>
+                    </>
+                  ) : (
+                    <>
+                      <strong>+{hero.matchupDelta.toFixed(1)}<small>%</small></strong>
+                      <span className="ranking-sub">{hero.predictedWr.toFixed(1)}%</span>
+                    </>
+                  )}
+                </button>
+              );
+            })}
           </div>
           {rankedHeroes.length > 0 && <p className="ranking-hint">{t.swipeRanking}</p>}
+
+          {mechanicTips.length > 0 && (
+            <div className="mechanic-tips" role="note" aria-label={t.mechanicTitle}>
+              {mechanicTips.map((tip) => (
+                <p key={tip.id}>
+                  <b>⚡ {tip.label}</b>
+                  <span> ({tip.matchedEnemies.join(" / ")}) → </span>
+                  <strong>{tip.counters.join(" · ")}</strong>
+                </p>
+              ))}
+            </div>
+          )}
+
           <div className="ranking-heading avoid-heading">
             <h2>{t.avoidTitle}</h2>
             <span>{t.avoidScope}</span>
@@ -289,102 +375,152 @@ export default function Home() {
               <p>{enemies.length ? t.noAvoidHelp : t.startHelp}</p>
             </div>}
             {avoidedHeroes.map((hero, index) => (
-              <button type="button" className={`ranking-card avoid-card ${inspectedHero === hero.name ? "inspected" : ""}`} key={hero.id}
+              <button
+                type="button"
+                className={`ranking-card avoid-card ${inspectedHero === hero.name ? "inspected" : ""}`}
+                key={hero.id}
                 onClick={() => setInspectedHero(inspectedHero === hero.name ? null : hero.name)}
-                aria-expanded={inspectedHero === hero.name} aria-controls="hero-evidence"
-                aria-label={t.heroDraftScore(hero.name, hero.score)}>
+                aria-expanded={inspectedHero === hero.name}
+                aria-controls="hero-evidence"
+                aria-label={t.heroDraftScore(hero.name, hero.predictedWr, hero.matchupDelta)}
+              >
                 <span className="ranking-position">{index + 1}</span>
+                {hero.laneThreat && <span className="lane-threat-badge">{t.sameLaneTag}</span>}
                 <HeroPortrait hero={hero} />
                 <span className="ranking-name">{hero.name}</span>
-                <strong>{hero.score.toFixed(2)}<small>pp</small></strong>
+                {scoreMode === "predicted" ? (
+                  <>
+                    <strong>{hero.predictedWr.toFixed(1)}<small>%</small></strong>
+                    <span className="ranking-sub avoid-sub">{hero.matchupDelta.toFixed(1)}%</span>
+                  </>
+                ) : (
+                  <>
+                    <strong>{hero.matchupDelta.toFixed(1)}<small>%</small></strong>
+                    <span className="ranking-sub avoid-sub">{hero.predictedWr.toFixed(1)}%</span>
+                  </>
+                )}
               </button>
             ))}
           </div>
           {avoidedHeroes.length > 0 && <p className="ranking-hint">{t.avoidExplanation} · {t.avoidHint}</p>}
+
           <div id="hero-evidence" hidden={!inspected} className="hero-evidence">
             {inspected && <>
-              <div className="evidence-heading"><h3>{inspected.name} · {t.evidence}</h3><button type="button" onClick={() => setInspectedHero(null)}>{t.closeEvidence}</button></div>
-              <p>{t.counterEdge} {inspected.counterScore.toFixed(2)}pp · {t.synergyEdge} {inspected.synergyScore.toFixed(2)}pp</p>
+              <div className="evidence-heading">
+                <h3>{inspected.name} · {t.evidence}</h3>
+                <div className="evidence-actions">
+                  <button
+                    type="button"
+                    className={`pool-toggle-btn ${poolSet.has(inspected.name) ? "active" : ""}`}
+                    onClick={() => togglePoolHero(inspected.name)}
+                  >
+                    {poolSet.has(inspected.name) ? t.removeFromPool : t.addToPool}
+                  </button>
+                  <button type="button" onClick={() => setInspectedHero(null)}>{t.closeEvidence}</button>
+                </div>
+              </div>
+              <p>
+                {t.predictedWrLabel} {inspected.predictedWr.toFixed(1)}%
+                {` · ${t.baseWrLabel} ${inspected.wr.toFixed(1)}%`}
+                {` · ${t.deltaLabel} ${inspected.matchupDelta >= 0 ? "+" : ""}${inspected.matchupDelta.toFixed(1)}%`}
+                {` · ${t.pickRateLabel} ${inspected.pr.toFixed(2)}%`}
+              </p>
               <p>{t.rankingDefinition}</p>
               {reasons.length ? <ul className="reason-list">{reasons.map((reason) => <li key={reason}>{reason}</li>)}</ul> : <p>{t.noPairEvidence}</p>}
             </>}
           </div>
-
         </aside>
-        <section className="picker-panel" aria-labelledby="pool-heading">
-          <div className="pool-heading"><h2 id="pool-heading">{target === "enemy" ? t.pickEnemy : t.pickAlly}</h2><span>{t.tapToPick}</span></div>
-          <div className="pick-target" aria-label={t.pickTargetLabel}>
-            <button type="button" className={target === "enemy" ? "active enemy" : ""} onClick={() => setTarget("enemy")} aria-pressed={target === "enemy"}>
-              {t.pickEnemy}
-            </button>
-            <button type="button" className={target === "ally" ? "active ally" : ""} onClick={() => setTarget("ally")} aria-pressed={target === "ally"}>
-              {t.pickAlly}
+
+        <section className={`picker-panel ${editingPool ? "editing-pool" : ""}`} aria-labelledby="pool-heading">
+          <div className="pool-heading">
+            <h2 id="pool-heading">{t.pickEnemy}</h2>
+            <span>{editingPool ? t.tapToManagePool : t.tapToPick}</span>
+          </div>
+
+          <div className="picker-toolbar">
+            <label className="search-box">
+              <span aria-hidden="true">⌕</span>
+              <input
+                ref={searchRef}
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder={t.searchPlaceholder}
+                autoComplete="off"
+                aria-label={t.searchLabel}
+              />
+              {query ? <button onClick={() => setQuery("")} type="button" aria-label={t.clearSearch}>×</button> : <kbd>/</kbd>}
+            </label>
+            <button
+              type="button"
+              className={`manage-pool-btn ${editingPool ? "active" : ""}`}
+              onClick={() => setEditingPool((current) => !current)}
+              aria-pressed={editingPool}
+            >
+              {editingPool ? t.doneManagePool : t.managePool(myPool.length)}
             </button>
           </div>
 
-          <label className="search-box">
-            <span aria-hidden="true">⌕</span>
-            <input
-              ref={searchRef}
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder={t.searchPlaceholder}
-              autoComplete="off"
-              aria-label={t.searchLabel}
-            />
-            {query ? <button onClick={() => setQuery("")} type="button" aria-label={t.clearSearch}>×</button> : <kbd>/</kbd>}
-          </label>
-
-          <div className="role-filters" aria-label={t.roleFilter}>
-            {Object.entries(roleLabels).map(([value, label]) => (
-              <button
-                type="button"
-                key={value}
-                className={role === value ? "active" : ""}
-                aria-pressed={role === value}
-                onClick={() => setRole(value)}
-              >
-                {label}
-              </button>
-            ))}
+          <div className="filter-stack">
+            <div className="role-filters lane-filters" aria-label={t.laneFilterLabel}>
+              {Object.entries(laneFilterLabels).map(([value, label]) => (
+                <button
+                  type="button"
+                  key={value}
+                  className={laneFilter === value ? "active" : ""}
+                  aria-pressed={laneFilter === value}
+                  onClick={() => setLaneFilter(value)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <div className="role-filters role-attr-filters" aria-label={t.roleFilterLabel}>
+              {Object.entries(roleFilterLabels).map(([value, label]) => (
+                <button
+                  type="button"
+                  key={value}
+                  className={roleFilter === value ? "active" : ""}
+                  aria-pressed={roleFilter === value}
+                  onClick={() => setRoleFilter(value)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
 
           {!heroList.length && <p className="empty-search" role="status">{t.noSearchResults}</p>}
           <div className="hero-grid" aria-live="polite">
             {heroList.map((hero) => {
               const enemyIndex = enemies.findIndex((enemy) => enemy.name === hero.name);
-              const allyIndex = allies.findIndex((ally) => ally.name === hero.name);
-              const pickIndex = enemyIndex >= 0 ? enemyIndex : allyIndex;
-              const side = enemyIndex >= 0 ? "enemy" : allyIndex >= 0 ? "ally" : null;
+              const inPool = poolSet.has(hero.name);
               return (
                 <button
                   type="button"
-                  className={`hero-tile ${side ? `selected selected-${side}` : ""}`}
+                  className={`hero-tile ${enemyIndex >= 0 ? "selected selected-enemy" : ""} ${inPool ? "tile-in-pool" : ""}`}
                   key={hero.id}
-                  onClick={() => selectHero(hero)}
-                  aria-pressed={pickIndex >= 0}
+                  onClick={() => onGridHeroClick(hero)}
+                  aria-pressed={editingPool ? inPool : enemyIndex >= 0}
                 >
                   <HeroPortrait hero={hero} />
                   <span>{hero.name}</span>
-                  {pickIndex >= 0 && <i className={`pick-order pick-${side}`}>{pickIndex + 1}</i>}
+                  {inPool && <i className="tile-star" aria-hidden="true">★</i>}
+                  {enemyIndex >= 0 && <i className="pick-order pick-enemy">{enemyIndex + 1}</i>}
                 </button>
               );
             })}
           </div>
-
         </section>
 
         <section className="supporting-details" aria-label={t.dataDetails}>
           {DATA_META.sourceDateStatus === "future" && <p className="source-warning" role="status">{t.sourceClockWarning}</p>}
-          <details className="data-details"><summary>{t.dataDetails} <span>PATCH {DATA_META.patch} · {DATA_META.fetchedAt.slice(0, 10)}</span></summary>
-          <p className="formula-note">{t.rankingDefinition}</p>
-          <p className="formula-note">{t.dataFetched}: {DATA_META.fetchedAt} · {HEROES.length} {t.heroUnit}</p>
-          <p className="formula-note">{t.statsSourceTime}: {DATA_META.sourceUpdatedAt}</p>
-          <p className="formula-note">{t.counterSourceTime}: {MATCHUP_META.counterSourceOldest} – {MATCHUP_META.counterSourceNewest}</p>
-
-          <p className="disclaimer">
-            {t.rankingDisclaimer}
-          </p>
+          <details className="data-details">
+            <summary>{t.dataDetails} <span>PATCH {DATA_META.patch} · {DATA_META.fetchedAt.slice(0, 10)}</span></summary>
+            <p className="formula-note">{t.rankingDefinition}</p>
+            <p className="formula-note">{t.dataFetched}: {DATA_META.fetchedAt} · {HEROES.length} {t.heroUnit}</p>
+            <p className="formula-note">{t.statsSourceTime}: {DATA_META.sourceUpdatedAt}</p>
+            <p className="formula-note">{t.counterSourceTime}: {MATCHUP_META.counterSourceOldest} – {MATCHUP_META.counterSourceNewest}</p>
+            <p className="disclaimer">{t.rankingDisclaimer}</p>
           </details>
         </section>
       </div>
