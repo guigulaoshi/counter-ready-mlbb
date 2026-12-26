@@ -13,10 +13,10 @@ export type Hero = {
 export const DATA_META = {
   patch: "2.2.38",
   season: "S43",
-  snapshot: "2026-12-23",
+  snapshot: "2026-12-26",
   sourceDateStatus: "verified",
-  sourceUpdatedAt: "2026-12-23T20:04:34.000Z",
-  fetchedAt: "2026-12-24T11:00:42.740Z",
+  sourceUpdatedAt: "2026-12-26T00:03:58.000Z",
+  fetchedAt: "2026-12-26T14:36:46.962Z",
   rank: "Mythic",
   rankLabel: "神话",
   rankId: 4,
@@ -40,9 +40,9 @@ export const HEROES: Hero[] = [
       "Chase",
       "Magic Damage"
     ],
-    "wr": 50.18,
-    "pr": 0.61,
-    "br": 2.58
+    "wr": 49.69,
+    "pr": 0.44,
+    "br": 0.55
   },
   {
     "id": 9,
@@ -58,9 +58,9 @@ export const HEROES: Hero[] = [
       "Guard",
       "Crowd Control"
     ],
-    "wr": 49.7,
+    "wr": 49.2,
     "pr": 0.25,
-    "br": 0.7
+    "br": 0.41
   },
   {
     "id": 64,
@@ -76,9 +76,9 @@ export const HEROES: Hero[] = [
       "Burst",
       "Support"
     ],
-    "wr": 52.84,
-    "pr": 0.5,
-    "br": 0.71
+    "wr": 52.02,
+    "pr": 0.4,
+    "br": 0.43
   },
   {
     "id": 4,
@@ -96,9 +96,9 @@ export const HEROES: Hero[] = [
       "Charge",
       "Regen"
     ],
-    "wr": 50.13,
-    "pr": 0.94,
-    "br": 12.15
+    "wr": 50.61,
+    "pr": 1.03,
+    "br": 8.06
   },
   {
     "id": 28,
@@ -115,9 +115,9 @@ export const HEROES: Hero[] = [
       "Charge",
       "Damage"
     ],
-    "wr": 47.16,
-    "pr": 0.69,
-    "br": 0.44
+    "wr": 43.64,
+    "pr": 0.35,
+    "br": 0.08
   },
   {
     "id": 7,
@@ -134,9 +134,9 @@ export const HEROES: Hero[] = [
       "Chase",
       "Damage"
     ],
-    "wr": 50.17,
-    "pr": 0.39,
-    "br": 0.22
+    "wr": 50.15,
+    "pr": 0.34,
+    "br": 0.11
   },
   {
     "id": 55,
@@ -152,9 +152,9 @@ export const HEROES: Hero[] = [
       "Guard",
       "Support"
     ],
-    "wr": 47.26,
-    "pr": 2.11,
-    "br": 17.32
+    "wr": 47.55,
+    "pr": 2.27,
+    "br": 16.56
   },
   {
     "id": 45,
@@ -170,9 +170,9 @@ export const HEROES: Hero[] = [
       "Charge",
       "Burst"
     ],
-    "wr": 56.35,
-    "pr": 0.75,
-    "br": 4
+    "wr": 57.15,
+    "pr": 0.83,
+    "br": 5.6
   },
   {
     "id": 120,
@@ -189,9 +189,9 @@ export const HEROES: Hero[] = [
       "Charge",
       "Burst"
     ],
-    "wr": 49.41,
-    "pr": 0.68,
-    "br": 1.09
+    "wr": 49.44,
+    "pr": 0.74,
+    "br": 1.19
   },
   {
     "id": 93,
@@ -207,9 +207,9 @@ export const HEROES: Hero[] = [
       "Crowd Control",
       "Initiator"
     ],
-    "wr": 49.77,
-    "pr": 0.73,
-    "br": 5.42
+    "wr": 48.53,
+    "pr": 0.83,
+    "br": 4.53
   },
   {
     "id": 108,
@@ -226,9 +226,9 @@ export const HEROES: Hero[] = [
       "Damage",
       "Charge"
     ],
-    "wr": 53.96,
-    "pr": 0.55,
-    "br": 4.09
+    "wr": 54.16,
+    "pr": 0.6,
+    "br": 4.12
   },
   {
     "id": 36,
@@ -244,9 +244,9 @@ export const HEROES: Hero[] = [
       "Crowd Control",
       "Poke"
     ],
-    "wr": 48.45,
-    "pr": 0.55,
-    "br": 0.29
+    "wr": 48.32,
+    "pr": 0.47,
+    "br": 0.09
   },
   {
     "id": 77,
@@ -263,9 +263,9 @@ export const HEROES: Hero[] = [
       "Charge",
       "Burst"
     ],
-    "wr": 49.3,
-    "pr": 1.27,
-    "br": 5.58
+    "wr": 49.47,
+    "pr": 1.41,
+    "br": 7.58
   },
   {
     "id": 2,
@@ -281,9 +281,9 @@ export const HEROES: Hero[] = [
       "Damage",
       "Regen"
     ],
-    "wr": 45.81,
-    "pr": 0.35,
-    "br": 0.27
+    "wr": 41.55,
+    "pr": 0.16,
+    "br": 0.13
   },
   {
     "id": 11,
@@ -301,9 +301,9 @@ export const HEROES: Hero[] = [
       "Push",
       "Burst"
     ],
-    "wr": 52.58,
-    "pr": 0.36,
-    "br": 0.26
+    "wr": 53.44,
+    "pr": 0.35,
+    "br": 0.1
   },
   {
     "id": 99,
@@ -320,9 +320,9 @@ export const HEROES: Hero[] = [
       "Damage",
       "Crowd Control"
     ],
-    "wr": 50.41,
-    "pr": 0.44,
-    "br": 0.93
+    "wr": 50.12,
+    "pr": 0.42,
+    "br": 0.73
   },
   {
     "id": 87,
@@ -338,7 +338,7 @@ export const HEROES: Hero[] = [
       "Support",
       "Damage"
     ],
-    "wr": 48.59,
+    "wr": 47.19,
     "pr": 0.07,
     "br": 0.11
   },
@@ -356,9 +356,9 @@ export const HEROES: Hero[] = [
       "Finisher",
       "Damage"
     ],
-    "wr": 50.65,
-    "pr": 0.97,
-    "br": 1.57
+    "wr": 50.5,
+    "pr": 1.05,
+    "br": 1.11
   },
   {
     "id": 70,
@@ -374,9 +374,9 @@ export const HEROES: Hero[] = [
       "Crowd Control",
       "Regen"
     ],
-    "wr": 50.2,
-    "pr": 1.5,
-    "br": 51.22
+    "wr": 49.03,
+    "pr": 1.52,
+    "br": 52.8
   },
   {
     "id": 97,
@@ -393,9 +393,9 @@ export const HEROES: Hero[] = [
       "Chase",
       "Burst"
     ],
-    "wr": 51.01,
-    "pr": 0.57,
-    "br": 0.58
+    "wr": 51.03,
+    "pr": 0.63,
+    "br": 0.51
   },
   {
     "id": 100,
@@ -411,9 +411,9 @@ export const HEROES: Hero[] = [
       "Burst",
       "Finisher"
     ],
-    "wr": 49.56,
-    "pr": 0.77,
-    "br": 0.88
+    "wr": 49.68,
+    "pr": 0.91,
+    "br": 0.58
   },
   {
     "id": 12,
@@ -429,9 +429,9 @@ export const HEROES: Hero[] = [
       "Finisher",
       "Burst"
     ],
-    "wr": 56.71,
-    "pr": 1.77,
-    "br": 6.83
+    "wr": 57.1,
+    "pr": 2.04,
+    "br": 8.28
   },
   {
     "id": 92,
@@ -448,9 +448,9 @@ export const HEROES: Hero[] = [
       "Crowd Control",
       "Damage"
     ],
-    "wr": 50.83,
-    "pr": 1.45,
-    "br": 32.57
+    "wr": 50.61,
+    "pr": 1.68,
+    "br": 43.16
   },
   {
     "id": 91,
@@ -466,9 +466,9 @@ export const HEROES: Hero[] = [
       "Poke",
       "Burst"
     ],
-    "wr": 48.44,
-    "pr": 0.58,
-    "br": 0.13
+    "wr": 48.56,
+    "pr": 0.55,
+    "br": 0.07
   },
   {
     "id": 61,
@@ -484,9 +484,9 @@ export const HEROES: Hero[] = [
       "Poke",
       "Burst"
     ],
-    "wr": 47.28,
-    "pr": 0.38,
-    "br": 0.21
+    "wr": 44.26,
+    "pr": 0.24,
+    "br": 0.05
   },
   {
     "id": 124,
@@ -503,9 +503,9 @@ export const HEROES: Hero[] = [
       "Support",
       "Crowd Control"
     ],
-    "wr": 50.86,
+    "wr": 48.81,
     "pr": 0.08,
-    "br": 0.61
+    "br": 0.52
   },
   {
     "id": 26,
@@ -522,9 +522,9 @@ export const HEROES: Hero[] = [
       "Chase",
       "Control"
     ],
-    "wr": 44.82,
-    "pr": 0.89,
-    "br": 1.89
+    "wr": 44.89,
+    "pr": 0.84,
+    "br": 1.19
   },
   {
     "id": 123,
@@ -540,9 +540,9 @@ export const HEROES: Hero[] = [
       "Damage",
       "Regen"
     ],
-    "wr": 48.32,
-    "pr": 0.41,
-    "br": 0.89
+    "wr": 47.57,
+    "pr": 0.38,
+    "br": 0.24
   },
   {
     "id": 65,
@@ -558,9 +558,9 @@ export const HEROES: Hero[] = [
       "Burst",
       "Chase"
     ],
-    "wr": 47.7,
-    "pr": 0.72,
-    "br": 0.18
+    "wr": 48.01,
+    "pr": 0.88,
+    "br": 0.09
   },
   {
     "id": 13,
@@ -576,9 +576,9 @@ export const HEROES: Hero[] = [
       "Finisher",
       "Burst"
     ],
-    "wr": 50.24,
-    "pr": 0.85,
-    "br": 0.55
+    "wr": 50.75,
+    "pr": 0.94,
+    "br": 0.34
   },
   {
     "id": 33,
@@ -594,9 +594,9 @@ export const HEROES: Hero[] = [
       "Damage",
       "Control"
     ],
-    "wr": 50.77,
-    "pr": 0.53,
-    "br": 0.42
+    "wr": 49.86,
+    "pr": 0.42,
+    "br": 0.12
   },
   {
     "id": 48,
@@ -612,9 +612,9 @@ export const HEROES: Hero[] = [
       "Guard",
       "Poke"
     ],
-    "wr": 57.22,
-    "pr": 0.38,
-    "br": 21.05
+    "wr": 57.65,
+    "pr": 0.39,
+    "br": 21.43
   },
   {
     "id": 134,
@@ -630,9 +630,9 @@ export const HEROES: Hero[] = [
       "Poke",
       "Control"
     ],
-    "wr": 49.05,
-    "pr": 1.01,
-    "br": 34.56
+    "wr": 49.03,
+    "pr": 1.26,
+    "br": 47.4
   },
   {
     "id": 85,
@@ -649,9 +649,9 @@ export const HEROES: Hero[] = [
       "Charge",
       "Burst"
     ],
-    "wr": 47.74,
-    "pr": 0.9,
-    "br": 0.98
+    "wr": 46.99,
+    "pr": 0.53,
+    "br": 0.39
   },
   {
     "id": 111,
@@ -668,9 +668,9 @@ export const HEROES: Hero[] = [
       "Control",
       "Burst"
     ],
-    "wr": 52.49,
+    "wr": 51.97,
     "pr": 0.27,
-    "br": 0.19
+    "br": 0.17
   },
   {
     "id": 81,
@@ -687,9 +687,9 @@ export const HEROES: Hero[] = [
       "Regen",
       "Mixed Damage"
     ],
-    "wr": 47,
-    "pr": 0.89,
-    "br": 2.5
+    "wr": 46.9,
+    "pr": 1.02,
+    "br": 2.1
   },
   {
     "id": 34,
@@ -705,9 +705,9 @@ export const HEROES: Hero[] = [
       "Regen",
       "Guard"
     ],
-    "wr": 52.05,
-    "pr": 0.58,
-    "br": 42.94
+    "wr": 51.61,
+    "pr": 0.56,
+    "br": 31.42
   },
   {
     "id": 15,
@@ -723,9 +723,9 @@ export const HEROES: Hero[] = [
       "Control",
       "Burst"
     ],
-    "wr": 50.43,
-    "pr": 1.27,
-    "br": 21.87
+    "wr": 49.86,
+    "pr": 1.14,
+    "br": 13.11
   },
   {
     "id": 17,
@@ -741,9 +741,9 @@ export const HEROES: Hero[] = [
       "Chase",
       "Finisher"
     ],
-    "wr": 45.92,
-    "pr": 0.75,
-    "br": 3.17
+    "wr": 45.45,
+    "pr": 0.77,
+    "br": 2.69
   },
   {
     "id": 76,
@@ -760,9 +760,9 @@ export const HEROES: Hero[] = [
       "Guard",
       "Charge"
     ],
-    "wr": 49.12,
-    "pr": 0.09,
-    "br": 0.27
+    "wr": 50.27,
+    "pr": 0.11,
+    "br": 0.31
   },
   {
     "id": 112,
@@ -778,9 +778,9 @@ export const HEROES: Hero[] = [
       "Poke",
       "Guard"
     ],
-    "wr": 54.62,
-    "pr": 1.48,
-    "br": 30.32
+    "wr": 55.2,
+    "pr": 1.62,
+    "br": 31.89
   },
   {
     "id": 10,
@@ -796,9 +796,9 @@ export const HEROES: Hero[] = [
       "Initiator",
       "Control"
     ],
-    "wr": 43.01,
-    "pr": 0.8,
-    "br": 2.69
+    "wr": 42.51,
+    "pr": 0.61,
+    "br": 1.89
   },
   {
     "id": 117,
@@ -815,9 +815,9 @@ export const HEROES: Hero[] = [
       "Damage",
       "Chase"
     ],
-    "wr": 52.75,
-    "pr": 0.77,
-    "br": 2.67
+    "wr": 52.93,
+    "pr": 0.83,
+    "br": 2.28
   },
   {
     "id": 22,
@@ -834,9 +834,9 @@ export const HEROES: Hero[] = [
       "Chase",
       "Damage"
     ],
-    "wr": 53.12,
-    "pr": 1.25,
-    "br": 29.45
+    "wr": 53.45,
+    "pr": 1.15,
+    "br": 26.97
   },
   {
     "id": 41,
@@ -854,9 +854,9 @@ export const HEROES: Hero[] = [
       "Crowd Control",
       "Burst"
     ],
-    "wr": 45.37,
-    "pr": 0.36,
-    "br": 0.23
+    "wr": 43.79,
+    "pr": 0.19,
+    "br": 0.08
   },
   {
     "id": 104,
@@ -873,9 +873,9 @@ export const HEROES: Hero[] = [
       "Regen",
       "Control"
     ],
-    "wr": 50.51,
-    "pr": 0.59,
-    "br": 21.02
+    "wr": 49.39,
+    "pr": 0.63,
+    "br": 16.29
   },
   {
     "id": 23,
@@ -891,9 +891,9 @@ export const HEROES: Hero[] = [
       "Poke",
       "Burst"
     ],
-    "wr": 52.19,
-    "pr": 0.43,
-    "br": 0.4
+    "wr": 52.18,
+    "pr": 0.31,
+    "br": 0.06
   },
   {
     "id": 79,
@@ -909,9 +909,9 @@ export const HEROES: Hero[] = [
       "Burst",
       "Finisher"
     ],
-    "wr": 46.26,
-    "pr": 1.89,
-    "br": 4.48
+    "wr": 46.21,
+    "pr": 1.88,
+    "br": 2.9
   },
   {
     "id": 44,
@@ -928,9 +928,9 @@ export const HEROES: Hero[] = [
       "Crowd Control",
       "Initiator"
     ],
-    "wr": 46.57,
-    "pr": 0.3,
-    "br": 0.53
+    "wr": 45.89,
+    "pr": 0.28,
+    "br": 0.32
   },
   {
     "id": 80,
@@ -946,9 +946,9 @@ export const HEROES: Hero[] = [
       "Burst",
       "Magic Damage"
     ],
-    "wr": 52.58,
-    "pr": 1.66,
-    "br": 6.18
+    "wr": 52.98,
+    "pr": 2.07,
+    "br": 9.07
   },
   {
     "id": 56,
@@ -964,9 +964,9 @@ export const HEROES: Hero[] = [
       "Burst",
       "Magic Damage"
     ],
-    "wr": 48.44,
-    "pr": 1.06,
-    "br": 2.15
+    "wr": 48.8,
+    "pr": 0.96,
+    "br": 1.14
   },
   {
     "id": 60,
@@ -982,9 +982,9 @@ export const HEROES: Hero[] = [
       "Finisher",
       "Damage"
     ],
-    "wr": 52.42,
-    "pr": 1.47,
-    "br": 2.8
+    "wr": 48.29,
+    "pr": 0.83,
+    "br": 0.58
   },
   {
     "id": 69,
@@ -1000,9 +1000,9 @@ export const HEROES: Hero[] = [
       "Poke",
       "Burst"
     ],
-    "wr": 48.09,
-    "pr": 0.31,
-    "br": 2.68
+    "wr": 48.17,
+    "pr": 0.3,
+    "br": 1.52
   },
   {
     "id": 73,
@@ -1018,9 +1018,9 @@ export const HEROES: Hero[] = [
       "Chase",
       "Damage"
     ],
-    "wr": 51.82,
-    "pr": 0.25,
-    "br": 0.1
+    "wr": 51.61,
+    "pr": 0.27,
+    "br": 0.08
   },
   {
     "id": 42,
@@ -1038,9 +1038,9 @@ export const HEROES: Hero[] = [
       "Burst",
       "Poke"
     ],
-    "wr": 47.85,
-    "pr": 0.57,
-    "br": 1.92
+    "wr": 48.11,
+    "pr": 0.41,
+    "br": 0.33
   },
   {
     "id": 21,
@@ -1056,9 +1056,9 @@ export const HEROES: Hero[] = [
       "Chase",
       "Burst"
     ],
-    "wr": 47.45,
-    "pr": 0.59,
-    "br": 0.93
+    "wr": 48.2,
+    "pr": 0.65,
+    "br": 0.33
   },
   {
     "id": 51,
@@ -1075,9 +1075,9 @@ export const HEROES: Hero[] = [
       "Push",
       "Burst"
     ],
-    "wr": 48.29,
-    "pr": 0.47,
-    "br": 3.52
+    "wr": 46.55,
+    "pr": 0.3,
+    "br": 1.35
   },
   {
     "id": 35,
@@ -1095,9 +1095,9 @@ export const HEROES: Hero[] = [
       "Damage",
       "Regen"
     ],
-    "wr": 50.48,
-    "pr": 0.34,
-    "br": 12.57
+    "wr": 45.78,
+    "pr": 0.22,
+    "br": 1.23
   },
   {
     "id": 133,
@@ -1113,9 +1113,9 @@ export const HEROES: Hero[] = [
       "Chase",
       "Finisher"
     ],
-    "wr": 49.31,
-    "pr": 0.88,
-    "br": 70.83
+    "wr": 50.18,
+    "pr": 0.96,
+    "br": 84.14
   },
   {
     "id": 49,
@@ -1131,9 +1131,9 @@ export const HEROES: Hero[] = [
       "Guard",
       "Initiator"
     ],
-    "wr": 47.88,
-    "pr": 0.21,
-    "br": 0.17
+    "wr": 46.52,
+    "pr": 0.19,
+    "br": 0.08
   },
   {
     "id": 43,
@@ -1149,9 +1149,9 @@ export const HEROES: Hero[] = [
       "Finisher",
       "Burst"
     ],
-    "wr": 51.62,
-    "pr": 0.41,
-    "br": 0.22
+    "wr": 51.94,
+    "pr": 0.44,
+    "br": 0.08
   },
   {
     "id": 121,
@@ -1167,9 +1167,9 @@ export const HEROES: Hero[] = [
       "Finisher",
       "Damage"
     ],
-    "wr": 50.95,
-    "pr": 0.86,
-    "br": 1.2
+    "wr": 50.73,
+    "pr": 0.75,
+    "br": 0.61
   },
   {
     "id": 54,
@@ -1186,9 +1186,9 @@ export const HEROES: Hero[] = [
       "Charge",
       "Burst"
     ],
-    "wr": 49.03,
-    "pr": 0.32,
-    "br": 0.41
+    "wr": 49.63,
+    "pr": 0.28,
+    "br": 0.24
   },
   {
     "id": 32,
@@ -1205,9 +1205,9 @@ export const HEROES: Hero[] = [
       "Support",
       "Crowd Control"
     ],
-    "wr": 49.87,
-    "pr": 0.57,
-    "br": 1.66
+    "wr": 46.27,
+    "pr": 0.4,
+    "br": 0.55
   },
   {
     "id": 118,
@@ -1223,9 +1223,9 @@ export const HEROES: Hero[] = [
       "Chase",
       "Damage"
     ],
-    "wr": 51.49,
-    "pr": 0.46,
-    "br": 1.47
+    "wr": 51.91,
+    "pr": 0.54,
+    "br": 1.85
   },
   {
     "id": 116,
@@ -1242,9 +1242,9 @@ export const HEROES: Hero[] = [
       "Chase",
       "Magic Damage"
     ],
-    "wr": 48.34,
-    "pr": 0.51,
-    "br": 0.55
+    "wr": 47.38,
+    "pr": 0.42,
+    "br": 0.14
   },
   {
     "id": 75,
@@ -1261,9 +1261,9 @@ export const HEROES: Hero[] = [
       "Burst",
       "Charge"
     ],
-    "wr": 51.69,
-    "pr": 0.88,
-    "br": 2.13
+    "wr": 52.06,
+    "pr": 1,
+    "br": 1.2
   },
   {
     "id": 25,
@@ -1279,9 +1279,9 @@ export const HEROES: Hero[] = [
       "Poke",
       "Finisher"
     ],
-    "wr": 50.99,
-    "pr": 0.94,
-    "br": 1.2
+    "wr": 50.81,
+    "pr": 0.99,
+    "br": 0.99
   },
   {
     "id": 62,
@@ -1297,9 +1297,9 @@ export const HEROES: Hero[] = [
       "Initiator",
       "Charge"
     ],
-    "wr": 48.95,
-    "pr": 0.78,
-    "br": 20.43
+    "wr": 50.47,
+    "pr": 1.02,
+    "br": 28.77
   },
   {
     "id": 128,
@@ -1316,9 +1316,9 @@ export const HEROES: Hero[] = [
       "Control",
       "Regen"
     ],
-    "wr": 54.16,
-    "pr": 0.84,
-    "br": 24.87
+    "wr": 53.42,
+    "pr": 0.91,
+    "br": 28.53
   },
   {
     "id": 8,
@@ -1334,9 +1334,9 @@ export const HEROES: Hero[] = [
       "Finisher",
       "Magic Damage"
     ],
-    "wr": 47.7,
-    "pr": 0.87,
-    "br": 8.19
+    "wr": 47.1,
+    "pr": 0.77,
+    "br": 7.46
   },
   {
     "id": 40,
@@ -1352,9 +1352,9 @@ export const HEROES: Hero[] = [
       "Finisher",
       "Damage"
     ],
-    "wr": 47.96,
-    "pr": 0.53,
-    "br": 1.01
+    "wr": 49.13,
+    "pr": 0.63,
+    "br": 1
   },
   {
     "id": 98,
@@ -1371,9 +1371,9 @@ export const HEROES: Hero[] = [
       "Damage",
       "Regen"
     ],
-    "wr": 49.27,
-    "pr": 0.11,
-    "br": 0.09
+    "wr": 48.73,
+    "pr": 0.13,
+    "br": 0.07
   },
   {
     "id": 78,
@@ -1389,9 +1389,9 @@ export const HEROES: Hero[] = [
       "Initiator",
       "Crowd Control"
     ],
-    "wr": 56.2,
-    "pr": 0.82,
-    "br": 8.02
+    "wr": 56.68,
+    "pr": 1,
+    "br": 9.94
   },
   {
     "id": 71,
@@ -1408,9 +1408,9 @@ export const HEROES: Hero[] = [
       "Damage",
       "Magic Damage"
     ],
-    "wr": 47.43,
-    "pr": 0.66,
-    "br": 0.46
+    "wr": 47.63,
+    "pr": 0.63,
+    "br": 0.26
   },
   {
     "id": 47,
@@ -1426,9 +1426,9 @@ export const HEROES: Hero[] = [
       "Chase",
       "Burst"
     ],
-    "wr": 45.01,
-    "pr": 0.84,
-    "br": 1.96
+    "wr": 45.25,
+    "pr": 1.01,
+    "br": 1.98
   },
   {
     "id": 37,
@@ -1444,9 +1444,9 @@ export const HEROES: Hero[] = [
       "Chase",
       "Burst"
     ],
-    "wr": 48.74,
-    "pr": 0.72,
-    "br": 0.46
+    "wr": 48.87,
+    "pr": 0.84,
+    "br": 0.34
   },
   {
     "id": 18,
@@ -1462,9 +1462,9 @@ export const HEROES: Hero[] = [
       "Finisher",
       "Damage"
     ],
-    "wr": 49.18,
-    "pr": 0.86,
-    "br": 1.08
+    "wr": 46.13,
+    "pr": 0.37,
+    "br": 0.31
   },
   {
     "id": 67,
@@ -1480,9 +1480,9 @@ export const HEROES: Hero[] = [
       "Chase",
       "Burst"
     ],
-    "wr": 49.43,
-    "pr": 0.28,
-    "br": 0.49
+    "wr": 49.74,
+    "pr": 0.31,
+    "br": 0.15
   },
   {
     "id": 53,
@@ -1499,9 +1499,9 @@ export const HEROES: Hero[] = [
       "Finisher",
       "Burst"
     ],
-    "wr": 48.09,
-    "pr": 1.7,
-    "br": 9.26
+    "wr": 48.71,
+    "pr": 1.65,
+    "br": 5.09
   },
   {
     "id": 84,
@@ -1517,9 +1517,9 @@ export const HEROES: Hero[] = [
       "Chase",
       "Burst"
     ],
-    "wr": 52.02,
-    "pr": 0.83,
-    "br": 0.76
+    "wr": 52.41,
+    "pr": 1.07,
+    "br": 0.94
   },
   {
     "id": 20,
@@ -1536,9 +1536,9 @@ export const HEROES: Hero[] = [
       "Guard",
       "Crowd Control"
     ],
-    "wr": 55.84,
-    "pr": 0.07,
-    "br": 0.19
+    "wr": 54.68,
+    "pr": 0.08,
+    "br": 0.16
   },
   {
     "id": 127,
@@ -1555,9 +1555,9 @@ export const HEROES: Hero[] = [
       "Regen",
       "Damage"
     ],
-    "wr": 51.6,
-    "pr": 1.01,
-    "br": 23.69
+    "wr": 52.13,
+    "pr": 1.16,
+    "br": 28.97
   },
   {
     "id": 68,
@@ -1573,9 +1573,9 @@ export const HEROES: Hero[] = [
       "Burst",
       "Damage"
     ],
-    "wr": 51.9,
-    "pr": 1.08,
-    "br": 2.89
+    "wr": 51.89,
+    "pr": 1.27,
+    "br": 3.16
   },
   {
     "id": 96,
@@ -1591,9 +1591,9 @@ export const HEROES: Hero[] = [
       "Support",
       "Crowd Control"
     ],
-    "wr": 46.1,
-    "pr": 0.11,
-    "br": 0.05
+    "wr": 46.04,
+    "pr": 0.1,
+    "br": 0.02
   },
   {
     "id": 86,
@@ -1609,9 +1609,9 @@ export const HEROES: Hero[] = [
       "Push",
       "Damage"
     ],
-    "wr": 46.76,
-    "pr": 0.48,
-    "br": 0.34
+    "wr": 45.67,
+    "pr": 0.49,
+    "br": 0.12
   },
   {
     "id": 132,
@@ -1627,9 +1627,9 @@ export const HEROES: Hero[] = [
       "Crowd Control",
       "Support"
     ],
-    "wr": 57.68,
-    "pr": 0.29,
-    "br": 64.21
+    "wr": 57.51,
+    "pr": 0.34,
+    "br": 85.15
   },
   {
     "id": 58,
@@ -1646,9 +1646,9 @@ export const HEROES: Hero[] = [
       "Finisher",
       "Charge"
     ],
-    "wr": 46.44,
-    "pr": 0.41,
-    "br": 0.29
+    "wr": 46.42,
+    "pr": 0.4,
+    "br": 0.17
   },
   {
     "id": 88,
@@ -1665,9 +1665,9 @@ export const HEROES: Hero[] = [
       "Push",
       "Damage"
     ],
-    "wr": 52.08,
-    "pr": 0.38,
-    "br": 17.9
+    "wr": 52.14,
+    "pr": 0.41,
+    "br": 18.42
   },
   {
     "id": 102,
@@ -1684,9 +1684,9 @@ export const HEROES: Hero[] = [
       "Initiator",
       "Guard"
     ],
-    "wr": 46.87,
-    "pr": 0.33,
-    "br": 1.72
+    "wr": 46.93,
+    "pr": 0.37,
+    "br": 1.9
   },
   {
     "id": 114,
@@ -1702,9 +1702,9 @@ export const HEROES: Hero[] = [
       "Finisher",
       "Damage"
     ],
-    "wr": 53.84,
-    "pr": 0.54,
-    "br": 0.9
+    "wr": 55.06,
+    "pr": 0.56,
+    "br": 0.65
   },
   {
     "id": 19,
@@ -1720,9 +1720,9 @@ export const HEROES: Hero[] = [
     "spec": [
       "Crowd Control"
     ],
-    "wr": 54.63,
-    "pr": 1.23,
-    "br": 14.13
+    "wr": 54.55,
+    "pr": 1.41,
+    "br": 13.95
   },
   {
     "id": 74,
@@ -1738,9 +1738,9 @@ export const HEROES: Hero[] = [
       "Initiator",
       "Crowd Control"
     ],
-    "wr": 51.82,
-    "pr": 0.59,
-    "br": 3.09
+    "wr": 52.09,
+    "pr": 0.64,
+    "br": 3.4
   },
   {
     "id": 1,
@@ -1756,9 +1756,9 @@ export const HEROES: Hero[] = [
       "Finisher",
       "Damage"
     ],
-    "wr": 49.44,
-    "pr": 1.34,
-    "br": 2.23
+    "wr": 48.79,
+    "pr": 0.84,
+    "br": 0.64
   },
   {
     "id": 31,
@@ -1774,9 +1774,9 @@ export const HEROES: Hero[] = [
       "Finisher",
       "Chase"
     ],
-    "wr": 50.72,
-    "pr": 0.94,
-    "br": 0.21
+    "wr": 52.01,
+    "pr": 1.07,
+    "br": 0.13
   },
   {
     "id": 5,
@@ -1792,9 +1792,9 @@ export const HEROES: Hero[] = [
       "Poke",
       "Burst"
     ],
-    "wr": 46.44,
-    "pr": 0.91,
-    "br": 2.11
+    "wr": 42.49,
+    "pr": 0.47,
+    "br": 0.4
   },
   {
     "id": 24,
@@ -1811,9 +1811,9 @@ export const HEROES: Hero[] = [
       "Chase",
       "Finisher"
     ],
-    "wr": 52.58,
-    "pr": 0.25,
-    "br": 2.14
+    "wr": 52.27,
+    "pr": 0.18,
+    "br": 1.07
   },
   {
     "id": 107,
@@ -1829,9 +1829,9 @@ export const HEROES: Hero[] = [
       "Burst",
       "Magic Damage"
     ],
-    "wr": 50.02,
-    "pr": 0.74,
-    "br": 0.6
+    "wr": 50.99,
+    "pr": 0.91,
+    "br": 0.69
   },
   {
     "id": 122,
@@ -1847,9 +1847,9 @@ export const HEROES: Hero[] = [
       "Chase",
       "Burst"
     ],
-    "wr": 47.37,
-    "pr": 1.47,
-    "br": 28.13
+    "wr": 46.8,
+    "pr": 1.49,
+    "br": 29.54
   },
   {
     "id": 119,
@@ -1865,9 +1865,9 @@ export const HEROES: Hero[] = [
       "Burst",
       "Poke"
     ],
-    "wr": 48.87,
-    "pr": 0.98,
-    "br": 2.79
+    "wr": 48.82,
+    "pr": 0.92,
+    "br": 0.66
   },
   {
     "id": 130,
@@ -1883,9 +1883,9 @@ export const HEROES: Hero[] = [
       "Finisher",
       "Damage"
     ],
-    "wr": 48.13,
-    "pr": 1.88,
-    "br": 39.25
+    "wr": 47.54,
+    "pr": 2.16,
+    "br": 40.04
   },
   {
     "id": 46,
@@ -1901,9 +1901,9 @@ export const HEROES: Hero[] = [
       "Burst",
       "Poke"
     ],
-    "wr": 51.53,
-    "pr": 0.47,
-    "br": 0.2
+    "wr": 51.46,
+    "pr": 0.37,
+    "br": 0.07
   },
   {
     "id": 103,
@@ -1921,9 +1921,9 @@ export const HEROES: Hero[] = [
       "Chase",
       "Damage"
     ],
-    "wr": 50.46,
-    "pr": 1.15,
-    "br": 5.87
+    "wr": 50.86,
+    "pr": 1.28,
+    "br": 4.64
   },
   {
     "id": 52,
@@ -1939,9 +1939,9 @@ export const HEROES: Hero[] = [
       "Burst",
       "Poke"
     ],
-    "wr": 46.78,
-    "pr": 0.23,
-    "br": 0.11
+    "wr": 47.08,
+    "pr": 0.19,
+    "br": 0.03
   },
   {
     "id": 106,
@@ -1957,9 +1957,9 @@ export const HEROES: Hero[] = [
       "Regen",
       "Damage"
     ],
-    "wr": 50.32,
-    "pr": 0.39,
-    "br": 1.43
+    "wr": 50.73,
+    "pr": 0.43,
+    "br": 0.82
   },
   {
     "id": 94,
@@ -1976,9 +1976,9 @@ export const HEROES: Hero[] = [
       "Control",
       "Burst"
     ],
-    "wr": 53.21,
+    "wr": 54.25,
     "pr": 0.3,
-    "br": 0.37
+    "br": 0.27
   },
   {
     "id": 14,
@@ -1994,9 +1994,9 @@ export const HEROES: Hero[] = [
       "Regen",
       "Guard"
     ],
-    "wr": 53.31,
-    "pr": 0.77,
-    "br": 6.59
+    "wr": 53.5,
+    "pr": 0.73,
+    "br": 5.23
   },
   {
     "id": 39,
@@ -2013,9 +2013,9 @@ export const HEROES: Hero[] = [
       "Finisher",
       "Burst"
     ],
-    "wr": 46.77,
-    "pr": 0.16,
-    "br": 0.07
+    "wr": 46.14,
+    "pr": 0.15,
+    "br": 0.03
   },
   {
     "id": 29,
@@ -2031,9 +2031,9 @@ export const HEROES: Hero[] = [
       "Crowd Control",
       "Regen"
     ],
-    "wr": 49.65,
-    "pr": 0.55,
-    "br": 0.51
+    "wr": 50.13,
+    "pr": 0.63,
+    "br": 0.33
   },
   {
     "id": 3,
@@ -2050,9 +2050,9 @@ export const HEROES: Hero[] = [
       "Charge",
       "Finisher"
     ],
-    "wr": 53.87,
-    "pr": 0.94,
-    "br": 25.77
+    "wr": 54.93,
+    "pr": 0.79,
+    "br": 20.48
   },
   {
     "id": 63,
@@ -2069,9 +2069,9 @@ export const HEROES: Hero[] = [
       "Initiator",
       "Finisher"
     ],
-    "wr": 49.94,
-    "pr": 1.12,
-    "br": 2.24
+    "wr": 50.04,
+    "pr": 1.17,
+    "br": 1.31
   },
   {
     "id": 90,
@@ -2087,9 +2087,9 @@ export const HEROES: Hero[] = [
       "Initiator",
       "Magic Damage"
     ],
-    "wr": 51.65,
-    "pr": 0.68,
-    "br": 1.98
+    "wr": 49.88,
+    "pr": 0.38,
+    "br": 0.33
   },
   {
     "id": 131,
@@ -2106,9 +2106,9 @@ export const HEROES: Hero[] = [
       "Charge",
       "Burst"
     ],
-    "wr": 49.82,
-    "pr": 1.08,
-    "br": 5.12
+    "wr": 49.81,
+    "pr": 1.25,
+    "br": 3.76
   },
   {
     "id": 27,
@@ -2125,9 +2125,9 @@ export const HEROES: Hero[] = [
       "Push",
       "Damage"
     ],
-    "wr": 50.67,
-    "pr": 1.2,
-    "br": 40.91
+    "wr": 47.18,
+    "pr": 1.02,
+    "br": 44.3
   },
   {
     "id": 126,
@@ -2144,9 +2144,9 @@ export const HEROES: Hero[] = [
       "Chase",
       "Burst"
     ],
-    "wr": 50.06,
-    "pr": 1.95,
-    "br": 4.05
+    "wr": 50.4,
+    "pr": 2.17,
+    "br": 4.82
   },
   {
     "id": 82,
@@ -2163,9 +2163,9 @@ export const HEROES: Hero[] = [
       "Burst",
       "Crowd Control"
     ],
-    "wr": 49.56,
-    "pr": 0.32,
-    "br": 0.15
+    "wr": 49.31,
+    "pr": 0.36,
+    "br": 0.09
   },
   {
     "id": 72,
@@ -2182,9 +2182,9 @@ export const HEROES: Hero[] = [
       "Chase",
       "Damage"
     ],
-    "wr": 48.36,
-    "pr": 0.65,
-    "br": 1.33
+    "wr": 47.32,
+    "pr": 0.48,
+    "br": 0.5
   },
   {
     "id": 6,
@@ -2199,9 +2199,9 @@ export const HEROES: Hero[] = [
     "spec": [
       "Crowd Control"
     ],
-    "wr": 43.88,
-    "pr": 1.45,
-    "br": 5.45
+    "wr": 42.59,
+    "pr": 1.29,
+    "br": 2.63
   },
   {
     "id": 59,
@@ -2216,9 +2216,9 @@ export const HEROES: Hero[] = [
     "spec": [
       "Regen"
     ],
-    "wr": 50.87,
-    "pr": 0.43,
-    "br": 0.48
+    "wr": 50.28,
+    "pr": 0.54,
+    "br": 0.51
   },
   {
     "id": 66,
@@ -2234,9 +2234,9 @@ export const HEROES: Hero[] = [
       "Burst",
       "Crowd Control"
     ],
-    "wr": 50.12,
-    "pr": 0.33,
-    "br": 0.14
+    "wr": 48.17,
+    "pr": 0.19,
+    "br": 0.03
   },
   {
     "id": 110,
@@ -2252,9 +2252,9 @@ export const HEROES: Hero[] = [
       "Burst",
       "Finisher"
     ],
-    "wr": 45.01,
-    "pr": 0.29,
-    "br": 0.18
+    "wr": 44.52,
+    "pr": 0.36,
+    "br": 0.2
   },
   {
     "id": 57,
@@ -2270,9 +2270,9 @@ export const HEROES: Hero[] = [
       "Damage",
       "Guard"
     ],
-    "wr": 52.68,
-    "pr": 1.18,
-    "br": 6.81
+    "wr": 52.31,
+    "pr": 1.13,
+    "br": 6.16
   },
   {
     "id": 38,
@@ -2288,9 +2288,9 @@ export const HEROES: Hero[] = [
       "Poke",
       "Control"
     ],
-    "wr": 47.97,
-    "pr": 0.84,
-    "br": 0.69
+    "wr": 46.31,
+    "pr": 0.57,
+    "br": 0.15
   },
   {
     "id": 89,
@@ -2306,9 +2306,9 @@ export const HEROES: Hero[] = [
       "Finisher",
       "Burst"
     ],
-    "wr": 46.8,
-    "pr": 0.25,
-    "br": 0.46
+    "wr": 47.66,
+    "pr": 0.32,
+    "br": 0.49
   },
   {
     "id": 83,
@@ -2324,9 +2324,9 @@ export const HEROES: Hero[] = [
       "Regen",
       "Burst"
     ],
-    "wr": 49.36,
-    "pr": 0.44,
-    "br": 1.54
+    "wr": 48.71,
+    "pr": 0.43,
+    "br": 0.54
   },
   {
     "id": 115,
@@ -2342,9 +2342,9 @@ export const HEROES: Hero[] = [
       "Damage",
       "Burst"
     ],
-    "wr": 53.08,
-    "pr": 2.77,
-    "br": 5.17
+    "wr": 53.57,
+    "pr": 3.38,
+    "br": 7.48
   },
   {
     "id": 30,
@@ -2361,9 +2361,9 @@ export const HEROES: Hero[] = [
       "Finisher",
       "Chase"
     ],
-    "wr": 49.69,
-    "pr": 1.39,
-    "br": 2.07
+    "wr": 49.98,
+    "pr": 1.64,
+    "br": 1.93
   },
   {
     "id": 113,
@@ -2381,9 +2381,9 @@ export const HEROES: Hero[] = [
       "Burst",
       "Control"
     ],
-    "wr": 49.69,
-    "pr": 0.52,
-    "br": 1.31
+    "wr": 48.71,
+    "pr": 0.37,
+    "br": 0.45
   },
   {
     "id": 95,
@@ -2399,9 +2399,9 @@ export const HEROES: Hero[] = [
       "Regen",
       "Damage"
     ],
-    "wr": 48.79,
-    "pr": 0.95,
-    "br": 1.1
+    "wr": 48.89,
+    "pr": 1.02,
+    "br": 0.75
   },
   {
     "id": 101,
@@ -2417,9 +2417,9 @@ export const HEROES: Hero[] = [
       "Poke",
       "Burst"
     ],
-    "wr": 52.36,
-    "pr": 0.09,
-    "br": 0.03
+    "wr": 52.48,
+    "pr": 0.1,
+    "br": 0.02
   },
   {
     "id": 129,
@@ -2435,9 +2435,9 @@ export const HEROES: Hero[] = [
       "Damage",
       "Crowd Control"
     ],
-    "wr": 48.19,
-    "pr": 1.42,
-    "br": 3.02
+    "wr": 47.87,
+    "pr": 1.67,
+    "br": 1.38
   },
   {
     "id": 50,
@@ -2453,9 +2453,9 @@ export const HEROES: Hero[] = [
       "Chase",
       "Damage"
     ],
-    "wr": 52.09,
-    "pr": 0.24,
-    "br": 0.3
+    "wr": 50.33,
+    "pr": 0.17,
+    "br": 0.06
   },
   {
     "id": 125,
@@ -2471,9 +2471,9 @@ export const HEROES: Hero[] = [
       "Damage",
       "Crowd Control"
     ],
-    "wr": 51.12,
+    "wr": 50.69,
     "pr": 0.38,
-    "br": 0.68
+    "br": 0.53
   },
   {
     "id": 16,
@@ -2490,8 +2490,8 @@ export const HEROES: Hero[] = [
       "Chase",
       "Damage"
     ],
-    "wr": 45.53,
-    "pr": 0.65,
+    "wr": 44.53,
+    "pr": 0.52,
     "br": 0.55
   }
 ];
