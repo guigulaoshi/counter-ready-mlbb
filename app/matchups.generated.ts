@@ -3,7 +3,7 @@
  * Sources: https://mlbb.tools/api/counter?heroSlug=<slug>&rankTier=<tier> (7d verified)
  *          https://api.gms.moontontech.com/api/gms/source/2669606/2756569 (Official Moonton GMS Mythic counters, appearance-shrunk)
  * Rank: Mythic only. mlbb.tools counters must have time_window=7d and an update within 7 days.
- * Generated: 2026-12-26T11:04:32.782Z
+ * Generated: 2026-12-26T14:36:46.962Z
  *
  * COUNTERS_BY_ENEMY: outer key = enemy hero; nested key = candidate that beats them.
  * Values are win-rate advantage in percentage points, fused across sources when both report
@@ -14,8 +14,8 @@
 export const MATCHUP_META = {
   rankTiers: ["mythic"] as const,
   sources: ["mlbb.tools", "moonton-gms"] as const,
-  generatedAt: "2026-12-26T11:04:32.782Z",
-  freshnessCheckedAt: "2026-12-26T11:04:17.524Z",
+  generatedAt: "2026-12-26T14:36:46.962Z",
+  freshnessCheckedAt: "2026-12-26T14:36:31.856Z",
   counterTimeWindow: "7d",
   counterSourceOldest: "2026-12-23T19:07:02.467+00:00",
   counterSourceNewest: "2026-12-26T06:10:05.796+00:00",

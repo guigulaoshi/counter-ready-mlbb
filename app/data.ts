@@ -16,7 +16,7 @@ export const DATA_META = {
   snapshot: "2026-12-26",
   sourceDateStatus: "verified",
   sourceUpdatedAt: "2026-12-26T00:03:58.000Z",
-  fetchedAt: "2026-12-26T11:04:32.782Z",
+  fetchedAt: "2026-12-26T14:36:46.962Z",
   rank: "Mythic",
   rankLabel: "神话",
   rankId: 4,
